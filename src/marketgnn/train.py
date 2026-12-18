@@ -17,7 +17,7 @@ import pandas as pd
 import yaml
 
 from .dataset import build_dataset, rebalance_dates
-from .evaluate import benjamini_hochberg, block_bootstrap_ci, ic_summary, per_date_ic, two_sided_p
+from .evaluate import benjamini_hochberg, block_bootstrap_ci, default_block, ic_summary, per_date_ic
 from .models import build_model
 from .splits import PurgedWalkForward
 
@@ -36,7 +36,7 @@ DEFAULTS = dict(
     n_test=26,
     min_train=160,
     step=26,
-    hac_lag=None,  # None -> Newey-West rule of thumb (~5 at n~300); honest for overlapping labels
+    hac_lag=None,  # None -> data-dependent lag (max of NW rule, Andrews AR(1) plug-in); fixed-b p
     seed=0,
 )
 
@@ -150,13 +150,13 @@ def primary_endpoint(config: dict) -> dict | None:
     if len(diff) < 3:
         return None
     s = ic_summary(diff, hac_lag=cfg["hac_lag"])
-    lo, hi = block_bootstrap_ci(diff.to_numpy(), block=max(2, cfg["purge_steps"] + 1), seed=cfg["seed"])
+    lo, hi = block_bootstrap_ci(diff.to_numpy(), block=max(default_block(len(diff)), cfg["purge_steps"] + 1), seed=cfg["seed"])
     mde = min_detectable_effect(n_dates=s["n"], ic_sd=max(diff.std(ddof=1), 1e-6),
                                 phi=_estimate_phi(diff), n_sims=400)
     return {
         "graph": graph_kind, "target": target,
         "ic_gnn": float(ics["gnn"].mean()), "ic_mlp": float(ics["mlp"].mean()),
-        "delta_ic": s["mean_ic"], "hac_t": s["hac_t"], "p": two_sided_p(s["hac_t"]),
+        "delta_ic": s["mean_ic"], "hac_t": s["hac_t"], "p": s["p"],
         "ci_lo": lo, "ci_hi": hi, "mde_80": mde, "n_dates": s["n"],
     }
 
@@ -191,11 +191,11 @@ def run(config: dict) -> pd.DataFrame:
             pred, targ, dts = _fold_predictions(model_name, ds, cv, target, cfg["seed"], val_gap=val_gap)
             ic = per_date_ic(pred, targ, dts)
             s = ic_summary(ic, hac_lag=cfg["hac_lag"])
-            lo, hi = block_bootstrap_ci(ic.dropna().to_numpy(), block=max(2, cfg["purge_steps"] + 1), seed=cfg["seed"])
+            lo, hi = block_bootstrap_ci(ic.dropna().to_numpy(), block=max(default_block(int(ic.notna().sum())), cfg["purge_steps"] + 1), seed=cfg["seed"])
             rows.append({
                 "graph": gk, "model": model_name, "target": target,
                 "mean_ic": s["mean_ic"], "hac_t": s["hac_t"], "naive_t": s["naive_t"],
-                "ci_lo": lo, "ci_hi": hi, "n_dates": s["n"], "p": two_sided_p(s["hac_t"]),
+                "ci_lo": lo, "ci_hi": hi, "n_dates": s["n"], "p": s["p"],
             })
 
     table = pd.DataFrame(rows)
@@ -258,18 +258,20 @@ def main():
     else:
         print("\n=== PRIMARY ENDPOINT (H1): GNN - MLP paired IC difference, target=ret ===")
         print(f"  graph={pe['graph']}  IC(gnn)={pe['ic_gnn']:+.4f}  IC(mlp)={pe['ic_mlp']:+.4f}")
-        print(f"  (both models see the neighbour-return feature; H1 isolates the incremental "
-              f"value of MESSAGE-PASSING over that graph-informed MLP)")
+        print("  (both models see the neighbour-return feature; H1 isolates the incremental "
+              "value of MESSAGE-PASSING over that graph-informed MLP)")
         print(f"  ΔIC = {pe['delta_ic']:+.4f}   HAC t = {pe['hac_t']:+.2f}   p = {pe['p']:.3f}"
               f"   95% CI [{pe['ci_lo']:+.4f}, {pe['ci_hi']:+.4f}]")
         # No binary powered/underpowered verdict at an arbitrary 0.05 line: report the MDE
         # against the effect that would actually be interesting and let the reader judge.
         verdict = "no significant gap" if pe["p"] >= 0.05 else "significant gap"
         print(f"  n_dates = {pe['n_dates']}   MDE(80% power) = {pe['mde_80']:.4f}   -> {verdict}.")
-        print(f"  Caveat: a plausible message-passing edge is ~0.005-0.02 IC, well below this MDE, "
-              f"so this endpoint is UNDERPOWERED for a small edge — it is consistent with, but "
-              f"does not rule out, one. The load-bearing power is the planted-recovery runs.")
+        print("  Caveat: a plausible message-passing edge is ~0.005-0.02 IC, well below this MDE, "
+              "so this endpoint is UNDERPOWERED for a small edge — it is consistent with, but "
+              "does not rule out, one. The load-bearing power is the planted-recovery runs.")
 
 
 if __name__ == "__main__":
-    main()
+    from .runlog import run_logged
+
+    run_logged("train", main)

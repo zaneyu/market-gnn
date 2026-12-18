@@ -199,7 +199,7 @@ def _feature_frame(prices, dates, nodes, lookbacks=(5, 20, 60)):
     spatial-then-temporal model needs to (potentially) learn lead-lag: the graph conv
     mixes neighbours' trailing returns, the GRU carries them forward."""
     rets = prices.pct_change()
-    xs, ys = [], []
+    xs = []
     for d in dates:
         hist = rets.loc[:d]
         feat = {}
@@ -220,7 +220,7 @@ def run_temporal(prices, graphs, *, label_horizon=5, warmup=260, rebal_freq="W",
     out-of-sample per-date rank-IC with a Newey-West/HAC t. ``graphs`` is a dict
     date->Graph or a callable(asof)->Graph (PIT)."""
     from ..dataset import rebalance_dates
-    from ..evaluate import ic_summary, per_date_ic, two_sided_p
+    from ..evaluate import ic_summary, per_date_ic
     from ..features import forward_return
 
     nodes = list(prices.columns)
@@ -259,7 +259,7 @@ def run_temporal(prices, graphs, *, label_horizon=5, warmup=260, rebal_freq="W",
         s = ic_summary(ic)
         rows.append({"graph": "yes" if use_graph else "no (self-loops)",
                      "mean_ic": float(ic.mean()), "hac_t": s["hac_t"],
-                     "p": two_sided_p(s["hac_t"]), "n_dates": s["n"]})
+                     "p": s["p"], "n_dates": s["n"]})
     return pd.DataFrame(rows)
 
 
@@ -295,7 +295,6 @@ def main():
             graphs = provider["coholding"]
             tickers = nodes
         else:
-            from .. import graph as GG
             from ..dataset import make_graph
             tickers = default_universe()
             graphs = None  # built per date below via correlation
@@ -316,5 +315,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    from ..runlog import run_logged
+
+    run_logged("models.temporal", main)
 

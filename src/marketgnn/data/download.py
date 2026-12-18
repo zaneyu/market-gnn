@@ -8,6 +8,9 @@ still runs offline.
 
 from __future__ import annotations
 
+import hashlib
+import json
+import warnings
 from pathlib import Path
 
 import pandas as pd
@@ -22,15 +25,54 @@ def _cache_path(name: str) -> Path:
     return CACHE / f"{name}.parquet"
 
 
-def download_prices(tickers, start: str, end: str, *, benchmark: str = "SPY", cache_key: str = "prices"):
-    """Return (prices, volume, market_return). Cached to parquet by ``cache_key``."""
-    px_p, vol_p, mkt_p = _cache_path(f"{cache_key}_px"), _cache_path(f"{cache_key}_vol"), _cache_path(f"{cache_key}_mkt")
+def price_cache_key(tickers, start: str, end: str, benchmark: str = "SPY") -> str:
+    """Short, deterministic key over everything that changes the downloaded panel."""
+    blob = json.dumps([sorted(set(tickers)), str(start), str(end), benchmark])
+    return "prices_" + hashlib.sha256(blob.encode()).hexdigest()[:12]
+
+
+# Pre-hash cache files committed to the repo (pinned by data_manifest.json).
+_LEGACY_KEYS = ("prices", "extended")
+
+
+def _paths(key: str):
+    return _cache_path(f"{key}_px"), _cache_path(f"{key}_vol"), _cache_path(f"{key}_mkt")
+
+
+def _legacy_match(key: str, tickers, start: str, end: str, tol_days: int = 7) -> bool:
+    px_p = _paths(key)[0]
+    if not all(p.exists() for p in _paths(key)):
+        return False
+    px = pd.read_parquet(px_p)
+    if set(px.columns) != set(tickers) or len(px.index) == 0:
+        return False
+    slack = pd.Timedelta(days=tol_days)
+    return (abs(px.index[0] - pd.Timestamp(start)) <= slack
+            and abs(px.index[-1] - pd.Timestamp(end)) <= slack)
+
+
+def _read(key: str):
+    px_p, vol_p, mkt_p = _paths(key)
+    return pd.read_parquet(px_p), pd.read_parquet(vol_p), pd.read_parquet(mkt_p).iloc[:, 0]
+
+
+def download_prices(tickers, start: str, end: str, *, benchmark: str = "SPY", cache_key: str | None = None):
+    """Return (prices, volume, market_return). Cached to parquet under a key hashed from
+    (sorted tickers, start, end, benchmark) unless ``cache_key`` is given explicitly. On a
+    miss, a committed legacy cache file is adopted iff its columns and date range match."""
+    tickers = list(tickers)
+    key = cache_key or price_cache_key(tickers, start, end, benchmark)
+    px_p, vol_p, mkt_p = _paths(key)
     if px_p.exists() and vol_p.exists() and mkt_p.exists():
-        return pd.read_parquet(px_p), pd.read_parquet(vol_p), pd.read_parquet(mkt_p).iloc[:, 0]
+        return _read(key)
+    if cache_key is None:
+        for legacy in _LEGACY_KEYS:
+            if _legacy_match(legacy, tickers, start, end):
+                return _read(legacy)
 
     import yfinance as yf  # lazy: only needed for a real pull
 
-    syms = list(dict.fromkeys(list(tickers) + [benchmark]))
+    syms = list(dict.fromkeys(tickers + [benchmark]))
     raw = yf.download(syms, start=start, end=end, auto_adjust=True, progress=False)
     prices = raw["Close"].reindex(columns=syms).dropna(how="all")
     volume = raw["Volume"].reindex(columns=syms).reindex(prices.index)
@@ -44,7 +86,21 @@ def download_prices(tickers, start: str, end: str, *, benchmark: str = "SPY", ca
     return prices, volume, market
 
 
-def load_market(*, synthetic: bool, tickers=None, start="2015-01-01", end="2024-12-31",
+def _verify_against_manifest(prices: pd.DataFrame, start: str, end: str) -> None:
+    """Warn (never raise) if the pinned universe/range loads but its hash drifted."""
+    from . import snapshot
+
+    if not snapshot.MANIFEST.exists():
+        return
+    m = json.loads(snapshot.MANIFEST.read_text())
+    if set(prices.columns) != set(m.get("universe", [])) or (m.get("start"), m.get("end")) != (start, end):
+        return  # a different universe/range than the one pinned: nothing to compare
+    if not snapshot.verify(prices):
+        warnings.warn("loaded price panel hash differs from data_manifest.json "
+                      "(vendor re-adjustment drift is expected over time)", stacklevel=3)
+
+
+def load_market(*, synthetic: bool, tickers=None, start="2014-01-01", end="2024-12-31",
                 allow_synthetic_fallback: bool = False, **kw):
     """Single entry point used by the trainer.
 
@@ -62,6 +118,7 @@ def load_market(*, synthetic: bool, tickers=None, start="2015-01-01", end="2024-
         from .universe import default_sectors
 
         prices, volume, market = download_prices(tickers, start, end)
+        _verify_against_manifest(prices, start, end)
         sectors = default_sectors(list(prices.columns))
         return prices, volume, sectors, market
     except Exception as exc:  # noqa: BLE001 -- offline / missing dep

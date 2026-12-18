@@ -1,7 +1,6 @@
 """Hygiene test 5a -- feature point-in-time purity: features at ``asof`` are
 identical whether or not future rows exist (or are corrupted)."""
 
-import numpy as np
 import pandas as pd
 
 from marketgnn.features import BASE_FEATURES, compute_features, forward_return

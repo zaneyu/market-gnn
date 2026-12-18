@@ -16,7 +16,6 @@ import pandas as pd
 
 from . import graph as G
 from .features import (
-    BASE_FEATURES,
     FEATURES,
     compute_features,
     cross_sectional_normalize,

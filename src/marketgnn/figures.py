@@ -9,7 +9,6 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import numpy as np
 
 FIGDIR = Path(__file__).resolve().parents[2] / "figures"
 _AMBER, _INK, _MUTED = "#c9860f", "#2b2620", "#8a8172"

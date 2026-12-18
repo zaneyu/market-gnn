@@ -71,3 +71,33 @@ def test_qlike_minimized_at_perfect_forecast():
     assert abs(qlike(realized, realized)) < 1e-9           # perfect forecast -> 0
     assert qlike(realized, realized * 2) > 0               # wrong forecast -> positive
     assert qlike(realized, realized * 0.5) > 0
+
+
+# --- HAC inference: data-dependent lag + fixed-b p-values ---------------------------
+from marketgnn.evaluate import fixed_b_crit, hac_lag, hac_test, nw_rule_lag  # noqa: E402
+from marketgnn.power import _ar1 as _ar1_stationary  # noqa: E402
+
+
+def test_hac_lag_grows_with_persistence():
+    rng = np.random.default_rng(0)
+    n = 200
+    lag_iid = hac_lag(_ar1_stationary(n, 0.0, 0.0, 1.0, rng))
+    lag_persistent = hac_lag(_ar1_stationary(n, 0.8, 0.0, 1.0, rng))
+    assert lag_iid == nw_rule_lag(n)  # floor is the rule of thumb
+    assert lag_persistent > lag_iid
+
+
+def test_fixed_b_critical_value_exceeds_normal_and_shrinks_with_n():
+    assert fixed_b_crit(125, 4) > 1.96 + 0.05
+    assert fixed_b_crit(125, 4) > fixed_b_crit(1000, 4) > 1.90  # MC noise around 1.96
+
+
+def test_hac_test_size_is_controlled_under_persistence():
+    """Regression guard for the over-rejection finding: with the rule-of-thumb lag and
+    normal p-values a true null at rho=0.7, n=125 was rejected ~17% of the time. The
+    data-dependent lag + fixed-b p must keep it near nominal (allow MC slack)."""
+    rng = np.random.default_rng(1)
+    rej = np.mean([hac_test(_ar1_stationary(125, 0.7, 0.0, 1.0, rng))["p"] < 0.05 for _ in range(600)])
+    assert rej < 0.13
+    rej0 = np.mean([hac_test(_ar1_stationary(125, 0.0, 0.0, 1.0, rng))["p"] < 0.05 for _ in range(600)])
+    assert 0.02 < rej0 < 0.09

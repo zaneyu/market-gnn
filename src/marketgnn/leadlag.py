@@ -20,7 +20,7 @@ import pandas as pd
 
 from . import graph as G
 from .dataset import make_graph, rebalance_dates
-from .evaluate import benjamini_hochberg, ic_summary, per_date_ic, two_sided_p
+from .evaluate import benjamini_hochberg, ic_summary, per_date_ic
 from .features import forward_return
 from .power import min_detectable_effect
 
@@ -130,21 +130,23 @@ def run_leadlag(
             own_ic_once = seed_ic_own[0]
         for name, series_list in (("leadlag", seed_ic_raw), ("leadlag_resid", seed_ic_res)):
             means = [s.mean() for s in series_list]
-            ic = series_list[0]
+            # stats on the seed-averaged per-date series, so t/p/MDE describe the same
+            # estimate as mean_ic (previously they used seed 0 only)
+            ic = pd.concat(series_list, axis=1).mean(axis=1).dropna()
             s = ic_summary(ic)
             mde = min_detectable_effect(n_dates=s["n"], ic_sd=max(ic.std(ddof=1), 1e-6),
                                         phi=_estimate_phi(ic), n_sims=400)
             rows.append({
                 "edges": kind, "signal": name,
                 "mean_ic": float(np.mean(means)), "seed_std": float(np.std(means)) if len(means) > 1 else 0.0,
-                "hac_t": s["hac_t"], "p": two_sided_p(s["hac_t"]), "mde_80": mde, "n_dates": s["n"],
+                "hac_t": s["hac_t"], "p": s["p"], "mde_80": mde, "n_dates": s["n"],
             })
 
     # single own-momentum control row (does not depend on the graph)
     s = ic_summary(own_ic_once)
     rows.append({
         "edges": "(none)", "signal": "own_mom", "mean_ic": float(own_ic_once.mean()), "seed_std": 0.0,
-        "hac_t": s["hac_t"], "p": two_sided_p(s["hac_t"]),
+        "hac_t": s["hac_t"], "p": s["p"],
         "mde_80": min_detectable_effect(n_dates=s["n"], ic_sd=max(own_ic_once.std(ddof=1), 1e-6),
                                         phi=_estimate_phi(own_ic_once), n_sims=400),
         "n_dates": s["n"],
@@ -237,4 +239,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    from .runlog import run_logged
+
+    run_logged("leadlag", main)

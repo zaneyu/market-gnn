@@ -1,7 +1,6 @@
 """Hygiene test 4 -- purge correctness: no training label window may overlap the
 test window (plus embargo), and train/test never intersect."""
 
-import numpy as np
 import pandas as pd
 import pytest
 

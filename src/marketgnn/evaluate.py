@@ -5,7 +5,8 @@ The per-date IC series is autocorrelated (overlapping label horizons, regime
 persistence), so i.i.d. inference overstates significance -- the single most
 common way a "rigorous" market study gets shot down. Hence:
 
-* significance via Newey-West/HAC standard errors (``newey_west_tstat``),
+* significance via Newey-West/HAC standard errors with a data-dependent (Andrews)
+  lag and fixed-b p-values (``hac_test``),
 * CIs via a moving-**block** bootstrap (``block_bootstrap_ci``),
 * the naive i.i.d. versions kept alongside so the paper can show the inflation,
 * multiple comparisons across the ablation grid controlled with Benjamini-Hochberg.
@@ -14,6 +15,8 @@ Depends only on numpy / pandas / scipy, so it runs in CI without the model stack
 """
 
 from __future__ import annotations
+
+from functools import lru_cache
 
 import numpy as np
 import pandas as pd
@@ -61,11 +64,39 @@ def long_short_spread(pred: np.ndarray, target: np.ndarray, q: float = 0.2) -> f
     return float(top.mean() - bottom.mean())
 
 
+def nw_rule_lag(n: int) -> int:
+    """Newey-West rule-of-thumb lag ``floor(4*(n/100)**(2/9))``."""
+    return int(np.floor(4 * (n / 100) ** (2 / 9)))
+
+
+def hac_lag(x) -> int:
+    """Data-dependent Bartlett lag: the larger of the Newey-West rule of thumb and the
+    Andrews (1991) AR(1) plug-in ``1.1447*(a*n)**(1/3)``, a = 4ρ²/((1-ρ)²(1+ρ)²).
+
+    The rule of thumb alone ignores persistence: at n=125 it gives lag 4 whatever the
+    autocorrelation, and the resulting test rejected a true null 17% of the time at
+    ρ=0.7 (9% at ρ=0.4) in simulation. The plug-in grows the lag with ρ; combined
+    with fixed-b critical values (``hac_test``) size is ~5% at ρ=0 and ~9% at ρ=0.7.
+    """
+    x = np.asarray(x, float)
+    x = x[np.isfinite(x)]
+    n = len(x)
+    base = nw_rule_lag(n)
+    if n < 4:
+        return max(0, min(base, n - 1))
+    e = x - x.mean()
+    den = e[:-1] @ e[:-1]
+    rho = float(np.clip((e[1:] @ e[:-1]) / den, -0.97, 0.97)) if den > 0 else 0.0
+    a = 4 * rho**2 / ((1 - rho) ** 2 * (1 + rho) ** 2)
+    andrews = int(np.floor(1.1447 * (a * n) ** (1 / 3)))
+    return max(0, min(max(base, andrews), n - 1))
+
+
 def newey_west_tstat(x, lag: int | None = None) -> tuple[float, float]:
-    """HAC (Newey-West) t-stat and standard error for the mean of ``x``.
+    """HAC (Newey-West, Bartlett kernel) t-stat and standard error for the mean of ``x``.
 
     ``lag`` should be >= the label horizon in rebalance steps; defaults to the
-    Newey-West rule of thumb ``floor(4*(n/100)**(2/9))``.
+    data-dependent ``hac_lag(x)``.
     """
     x = np.asarray(x, float)
     x = x[np.isfinite(x)]
@@ -73,37 +104,97 @@ def newey_west_tstat(x, lag: int | None = None) -> tuple[float, float]:
     if n < 3:
         return (np.nan, np.nan)
     if lag is None:
-        lag = int(np.floor(4 * (n / 100) ** (2 / 9)))
+        lag = hac_lag(x)
     lag = max(0, min(lag, n - 1))
     e = x - x.mean()
     var = (e @ e) / n  # gamma_0
     for l in range(1, lag + 1):
         w = 1.0 - l / (lag + 1)  # Bartlett kernel
         var += 2 * w * (e[l:] @ e[:-l]) / n
-    se = np.sqrt(var / n)
-    if se == 0:
+    if var <= 0:
         return (np.nan, 0.0)
+    se = np.sqrt(var / n)
     return (float(x.mean() / se), float(se))
+
+
+_FIXED_B_DRAWS = 20_000
+
+
+@lru_cache(maxsize=256)
+def _fixed_b_null(n: int, lag: int) -> np.ndarray:
+    """Sorted |t| draws of the Bartlett HAC t-stat at (n, lag) under an i.i.d. normal
+    null. The t-stat is scale-free, so this is the finite-sample version of the
+    Kiefer-Vogelsang fixed-b reference distribution for bandwidth b=(lag+1)/n. It is
+    wider than N(0,1) because the long-run variance is estimated, which the normal
+    approximation ignores. Deterministic (seeded by n, lag)."""
+    rng = np.random.default_rng(1_000_003 * n + lag)
+    out = np.empty(_FIXED_B_DRAWS)
+    chunk = max(1, 4_000_000 // max(n, 1))
+    for i in range(0, _FIXED_B_DRAWS, chunk):
+        X = rng.standard_normal((min(chunk, _FIXED_B_DRAWS - i), n))
+        e = X - X.mean(1, keepdims=True)
+        v = (e * e).sum(1) / n
+        for l in range(1, lag + 1):
+            v += 2 * (1 - l / (lag + 1)) * (e[:, l:] * e[:, :-l]).sum(1) / n
+        out[i:i + len(X)] = np.abs(X.mean(1) / np.sqrt(v / n))
+    out.sort()
+    return out
+
+
+def fixed_b_p(t_stat: float, n: int, lag: int) -> float:
+    """Two-sided p-value of a Bartlett HAC t-stat against the fixed-b reference
+    distribution at (n, lag). Floor is 1/(draws+1) ≈ 5e-5."""
+    if not np.isfinite(t_stat) or n < 3:
+        return np.nan
+    null = _fixed_b_null(int(n), int(max(0, min(lag, n - 1))))
+    exceed = len(null) - np.searchsorted(null, abs(t_stat), side="left")
+    return float((exceed + 1) / (len(null) + 1))
+
+
+def fixed_b_crit(n: int, lag: int, alpha: float = 0.05) -> float:
+    """|t| critical value of the fixed-b reference distribution at level ``alpha``."""
+    return float(np.quantile(_fixed_b_null(int(n), int(max(0, min(lag, n - 1)))), 1 - alpha))
+
+
+def hac_test(x, lag: int | None = None) -> dict:
+    """HAC t-test of mean(x)=0: data-dependent lag (unless given) and a fixed-b p-value.
+    Returns {'t', 'se', 'p', 'lag', 'n'}."""
+    x = np.asarray(x, float)
+    x = x[np.isfinite(x)]
+    n = len(x)
+    if n < 3:
+        return {"t": np.nan, "se": np.nan, "p": np.nan, "lag": 0, "n": n}
+    lag = hac_lag(x) if lag is None else max(0, min(lag, n - 1))
+    t, se = newey_west_tstat(x, lag=lag)
+    return {"t": t, "se": se, "p": fixed_b_p(t, n, lag), "lag": lag, "n": n}
 
 
 def ic_summary(ic: pd.Series, *, hac_lag: int | None = None) -> dict:
     """Headline numbers for a per-date IC series, with naive AND HAC inference so
-    the autocorrelation inflation is visible."""
+    the autocorrelation inflation is visible. ``p`` is the fixed-b HAC p-value."""
     ic = ic.dropna()
     n = len(ic)
     if n == 0:
-        return {"mean_ic": np.nan, "ic_std": np.nan, "ic_ir": np.nan, "naive_t": np.nan, "hac_t": np.nan, "n": 0}
+        return {"mean_ic": np.nan, "ic_std": np.nan, "ic_ir": np.nan, "naive_t": np.nan,
+                "hac_t": np.nan, "p": np.nan, "hac_lag": 0, "n": 0}
     mean, std = ic.mean(), ic.std(ddof=1)
     naive_t = mean / (std / np.sqrt(n)) if std else np.nan
-    hac_t, _ = newey_west_tstat(ic.to_numpy(), lag=hac_lag)
+    h = hac_test(ic.to_numpy(), lag=hac_lag)
     return {
         "mean_ic": float(mean),
         "ic_std": float(std),
         "ic_ir": float(mean / std) if std else np.nan,
         "naive_t": float(naive_t) if std else np.nan,
-        "hac_t": hac_t,
+        "hac_t": h["t"],
+        "p": h["p"],
+        "hac_lag": h["lag"],
         "n": n,
     }
+
+
+def default_block(n: int) -> int:
+    """Moving-block length ~ n^(1/3) (Hall-Horowitz-Jing rate for the mean), at least 2."""
+    return max(2, int(round(n ** (1 / 3))))
 
 
 def block_bootstrap_ci(x, *, block: int, alpha: float = 0.05, n_boot: int = 10_000, seed: int = 0):
@@ -169,7 +260,8 @@ def qlike(realized_var, forecast_var) -> float:
 
 
 def two_sided_p(t_stat: float) -> float:
-    """Normal-approx two-sided p-value from a (HAC) t-stat."""
+    """Normal-approx two-sided p-value from a t-stat. Kept for the naive/i.i.d.
+    contrast; HAC results use ``hac_test`` / ``ic_summary(...)['p']`` (fixed-b)."""
     if not np.isfinite(t_stat):
         return np.nan
     return float(2 * stats.norm.sf(abs(t_stat)))

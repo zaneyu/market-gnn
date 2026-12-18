@@ -2,7 +2,6 @@
 kind truly blindfolds the neighbour feature."""
 
 import numpy as np
-import pandas as pd
 
 from marketgnn.dataset import build_dataset, make_synthetic, rebalance_dates
 from marketgnn.features import FEATURES

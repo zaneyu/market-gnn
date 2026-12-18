@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from .evaluate import newey_west_tstat, two_sided_p
+from .evaluate import fixed_b_crit, hac_lag as _hac_lag, newey_west_tstat
 
 
 def _ar1(n, phi, mean, sd, rng):
@@ -44,14 +44,15 @@ def power(
 ) -> float:
     """Probability the HAC t-test rejects H0 when the true mean IC gap == ``effect``."""
     rng = np.random.default_rng(seed)
-    # use the SAME HAC lag the real evaluation uses (Newey-West rule of thumb), so the
-    # MDE describes the test actually run -- not a larger, more conservative lag.
-    lag = hac_lag if hac_lag is not None else int(np.floor(4 * (n_dates / 100) ** (2 / 9)))
+    # Use the SAME test the real evaluation runs -- data-dependent lag (unless the
+    # caller fixes one) and the fixed-b critical value -- so the MDE describes the
+    # test actually reported. A size-distorted test would understate the MDE.
     rejects = 0
     for _ in range(n_sims):
         x = _ar1(n_dates, phi, effect, ic_sd, rng)
+        lag = hac_lag if hac_lag is not None else _hac_lag(x)
         t, _ = newey_west_tstat(x, lag=lag)
-        if two_sided_p(t) < alpha:
+        if np.isfinite(t) and abs(t) > fixed_b_crit(n_dates, lag, alpha):
             rejects += 1
     return rejects / n_sims
 

@@ -20,7 +20,7 @@ import numpy as np
 import pandas as pd
 
 from . import graph as G
-from .evaluate import benjamini_hochberg, ic_summary, per_date_ic, rank_ic, two_sided_p
+from .evaluate import benjamini_hochberg, ic_summary, per_date_ic, rank_ic
 from .leadlag import _estimate_phi
 from .power import min_detectable_effect
 
@@ -131,16 +131,18 @@ def run_volspill(prices: pd.DataFrame, *, graph_provider, lookback: int = 20,
                 s = ic_summary(ic_own)
                 own_row = {"edges": "(none)", "signal": "own_vol",
                            "mean_ic": float(ic_own.mean()), "seed_std": 0.0,
-                           "hac_t": s["hac_t"], "p": two_sided_p(s["hac_t"]),
+                           "hac_t": s["hac_t"], "p": s["p"],
                            "mde_80": _mde(ic_own), "n_dates": s["n"]}
         for name, series_list in (("spill_raw", raw_list), ("spill_resid", res_list)):
             means = [s.mean() for s in series_list]
-            ic = series_list[0]
+            # stats on the seed-averaged per-date series, so t/p/MDE describe the same
+            # estimate as mean_ic (previously they used seed 0 only)
+            ic = pd.concat(series_list, axis=1).mean(axis=1).dropna()
             s = ic_summary(ic)
             rows.append({"edges": kind, "signal": name,
                          "mean_ic": float(np.mean(means)),
                          "seed_std": float(np.std(means)) if len(means) > 1 else 0.0,
-                         "hac_t": s["hac_t"], "p": two_sided_p(s["hac_t"]),
+                         "hac_t": s["hac_t"], "p": s["p"],
                          "mde_80": _mde(ic), "n_dates": s["n"]})
     rows.append(own_row)
     table = pd.DataFrame(rows)
@@ -268,4 +270,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    from .runlog import run_logged
+
+    run_logged("volspill", main)

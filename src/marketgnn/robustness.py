@@ -84,4 +84,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    from .runlog import run_logged
+
+    run_logged("robustness", main)

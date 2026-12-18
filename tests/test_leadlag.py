@@ -2,7 +2,6 @@
 find nothing over the degree-preserving rewire null. This is the power validation
 that makes a real-data null meaningful rather than just underpowered."""
 
-import numpy as np
 
 from marketgnn.leadlag import leadlag_signal, make_synthetic_leadlag, run_leadlag
 

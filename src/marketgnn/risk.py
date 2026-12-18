@@ -306,7 +306,7 @@ def evaluate_estimators(prices, provider, *, window: int = 252, rebal_freq: str 
     Returns (estimator_table, regime_table, meta)."""
     from . import graph as G
     from .dataset import rebalance_dates
-    from .evaluate import block_bootstrap_ci, newey_west_tstat, qlike, two_sided_p
+    from .evaluate import block_bootstrap_ci, default_block, newey_west_tstat, qlike
     from .power import min_detectable_effect
 
     nodes = list(prices.columns)
@@ -362,7 +362,7 @@ def evaluate_estimators(prices, provider, *, window: int = 252, rebal_freq: str 
         # paired vol test vs Ledoit–Wolf (lower is better)
         diff = paired_squared_diff(dd, lw)
         t, _ = newey_west_tstat(diff)
-        lo, hi = block_bootstrap_ci(diff, block=3)
+        lo, hi = block_bootstrap_ci(diff, block=max(3, default_block(len(diff))))
         mde = min_detectable_effect(n_dates=len(diff), ic_sd=max(diff.std(ddof=1), 1e-12),
                                     phi=_ar1(diff), n_sims=300)
         rows.append({"estimator": name, "realized_vol": rv, "qlike": ql,
@@ -396,7 +396,7 @@ def regime_conditioning(daily, rvar, regime_corr, conds, *, graph, bench):
     regime_corr = np.asarray(regime_corr)
     hi_reb = regime_corr >= np.median(regime_corr)          # per-rebalance high-corr flag
     # tag each daily observation with its rebalance's regime
-    hi_daily, g_daily, b_daily = [], [], []
+    hi_daily = []
     for k, per in enumerate(conds):
         m = len(per)
         hi_daily.append(np.full(m, hi_reb[k]))
@@ -444,4 +444,6 @@ def format_estimator_table(table: pd.DataFrame) -> str:
 
 
 if __name__ == "__main__":
-    main()
+    from .runlog import run_logged
+
+    run_logged("risk", main)

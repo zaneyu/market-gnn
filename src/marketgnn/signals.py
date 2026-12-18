@@ -16,10 +16,9 @@ arbitraged after transaction costs -- the honest caveat is printed alongside.
 
 from __future__ import annotations
 
-import numpy as np
 import pandas as pd
 
-from .evaluate import benjamini_hochberg, ic_summary, per_date_ic, two_sided_p
+from .evaluate import benjamini_hochberg, ic_summary, per_date_ic
 
 # (name, lookback days, forward horizon days, sign): sign −1 = reversal, +1 = momentum
 DEFAULT_CONTROLS = [
@@ -59,7 +58,7 @@ def run_positive_controls(prices: pd.DataFrame, *, warmup: int = 260, controls=N
         s = ic_summary(ic)
         rows.append({
             "signal": c["name"], "mean_ic": s["mean_ic"], "hac_t": s["hac_t"],
-            "naive_t": s["naive_t"], "p": two_sided_p(s["hac_t"]), "turnover": float(turnover),
+            "naive_t": s["naive_t"], "p": s["p"], "turnover": float(turnover),
             "n_dates": s["n"],
         })
     table = pd.DataFrame(rows)
@@ -84,4 +83,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    from .runlog import run_logged
+
+    run_logged("signals", main)

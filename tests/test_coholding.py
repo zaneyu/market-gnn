@@ -8,17 +8,34 @@ import pandas as pd
 import pytest
 
 from marketgnn import graph as G
-from marketgnn.coholding import _snapshots, coholding_links, cusip_map, holders_covered, pick_asof
+from marketgnn.coholding import _snapshots, coholding_links, cusip_map, holder_counts, pick_asof, public_date
 
 
 def test_cusip_map_known_identifiers():
     m = cusip_map()
     # a handful of public, stable CUSIPs (incl. the dual-class Alphabet A / Meta A)
-    assert m["AAPL"] == "037833100"
-    assert m["MSFT"] == "594918104"
-    assert m["JPM"] == "46625H100"
-    assert m["GOOGL"] == "02079K305"  # Class A (not GOOG Class C 02079K107)
+    assert m["AAPL"] == ["037833100"]
+    assert m["MSFT"] == ["594918104"]
+    assert m["JPM"] == ["46625H100"]
+    assert m["GOOGL"][0] == "02079K305"  # current Class A first; aliases follow
+    assert m["TMUS"] == ["872590104"]    # was MetroPCS's 591708102: zero holders
+    # the RTX price history is United Technologies' before 2020, not legacy Raytheon Co
+    assert "913017109" in m["RTX"] and "755111507" not in m["RTX"]
     assert len(m) == 90
+
+
+def test_no_cusip_maps_to_two_tickers():
+    seen = {}
+    for tk, cs in cusip_map().items():
+        for c in cs:
+            assert seen.setdefault(c, tk) == tk, f"{c} mapped to {seen[c]} and {tk}"
+
+
+def test_public_date_rolls_weekend_and_holiday_deadlines():
+    assert public_date(2019) == pd.Timestamp("2019-02-15")  # Thu deadline -> Fri
+    # 2015: Feb 14 Sat -> Feb 16 is Presidents' Day -> deadline Tue 17 -> public Wed 18
+    assert public_date(2015) == pd.Timestamp("2015-02-18")
+    assert public_date(2021) == pd.Timestamp("2021-02-17")  # Sun 14 -> Mon 15 holiday
 
 
 def _cusip_check_digit(c8: str) -> str:
@@ -42,7 +59,7 @@ def test_every_cusip_is_valid():
     m = cusip_map()
     import re
 
-    for tk, c in m.items():
+    for tk, c in ((tk, c) for tk, cs in m.items() for c in cs):
         assert re.fullmatch(r"[0-9A-Z]{9}", c), f"{tk}: {c!r} is not 9 uppercase alphanumerics"
         assert _cusip_check_digit(c[:8]) == c[8], f"{tk}: {c} fails the CUSIP check-digit"
 
@@ -104,14 +121,18 @@ def test_symmetric_edges_are_not_double_counted():
 @pytest.mark.skipif(not (Path(__file__).resolve().parents[1] / ".cache" / "13f").exists(),
                     reason="13F datasets not fetched (fetched-not-shipped); run coholding.main once")
 def test_universe_fully_covered_by_cusip_map():
-    """DATA-GATED regression guard for the CUSIP-map bug: with the real 13F filings
-    present, EVERY universe name must have >=1 institutional holder in the most recent
-    snapshot. A count below the full universe means a CUSIP maps to no filing row (a
-    bond/depositary/placeholder/typo identifier) and that name is an isolated node --
-    exactly the defect that silently dropped BAC/SCHW/DIS/AMT/SPG."""
+    """DATA-GATED regression guard for the CUSIP-map bugs: with the real 13F filings
+    present, EVERY listed universe name must have >=150 institutional holders in EVERY
+    snapshot. The old guard (>=1 holder, latest snapshot only) passed while TMUS had
+    zero holders, RTX/GE/LIN were near-isolated after CUSIP changes, and AVGO, BKNG,
+    SPGI, GOOGL were missing from the early snapshots. (PYPL listed Jul-2015.)"""
     cmap = cusip_map()
-    covered = holders_covered(_snapshots()[-1], cmap)  # Dec-2023 snapshot
-    assert covered == len(cmap), f"only {covered}/{len(cmap)} names have holders; a CUSIP is wrong"
+    for snap in _snapshots():
+        counts = holder_counts(snap, cmap)
+        if snap["public"] < pd.Timestamp("2016-01-01"):
+            counts = counts.drop("PYPL")
+        weak = counts[counts < 150]
+        assert weak.empty, f"{snap['period']}: too few holders {weak.to_dict()}; a CUSIP is wrong"
 
 
 def test_coholding_graph_is_symmetric_and_bounded_degree():

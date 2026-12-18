@@ -13,7 +13,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from .evaluate import ic_summary, newey_west_tstat, rank_ic, two_sided_p
+from .evaluate import hac_test, ic_summary, rank_ic
 
 
 def run_liquidity_conditioning(
@@ -50,15 +50,15 @@ def run_liquidity_conditioning(
         summ = ic_summary(s)
         rows.append({
             "group": g, "label": labels.get(g, f"mid {g}"), "mean_ic": summ["mean_ic"],
-            "hac_t": summ["hac_t"], "p": two_sided_p(summ["hac_t"]), "n_dates": summ["n"],
+            "hac_t": summ["hac_t"], "p": summ["p"], "n_dates": summ["n"],
         })
 
     low, high = ic_series[0], ic_series[n_groups - 1]
     common = low.index.intersection(high.index)
     spread = (low.loc[common] - high.loc[common]).dropna()
-    st, _ = newey_west_tstat(spread.to_numpy())
+    h = hac_test(spread.to_numpy())
     spread_stats = {
-        "mean_spread": float(spread.mean()), "hac_t": st, "p": two_sided_p(st), "n_dates": len(spread),
+        "mean_spread": float(spread.mean()), "hac_t": h["t"], "p": h["p"], "n_dates": len(spread),
     }
     return pd.DataFrame(rows), spread_stats
 
@@ -78,4 +78,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    from .runlog import run_logged
+
+    run_logged("conditioning", main)
