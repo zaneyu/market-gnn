@@ -306,7 +306,7 @@ def evaluate_estimators(prices, provider, *, window: int = 252, rebal_freq: str 
     Returns (estimator_table, regime_table, meta)."""
     from . import graph as G
     from .dataset import rebalance_dates
-    from .evaluate import block_bootstrap_ci, default_block, newey_west_tstat, qlike
+    from .evaluate import block_bootstrap_ci, default_block, hac_test, qlike
     from .power import min_detectable_effect
 
     nodes = list(prices.columns)
@@ -361,12 +361,13 @@ def evaluate_estimators(prices, provider, *, window: int = 252, rebal_freq: str 
         ql = qlike(np.array(rvar[name]), np.array(fvar[name]))
         # paired vol test vs Ledoit–Wolf (lower is better)
         diff = paired_squared_diff(dd, lw)
-        t, _ = newey_west_tstat(diff)
+        h = hac_test(diff)
+        t = h["t"]
         lo, hi = block_bootstrap_ci(diff, block=max(3, default_block(len(diff))))
         mde = min_detectable_effect(n_dates=len(diff), ic_sd=max(diff.std(ddof=1), 1e-12),
                                     phi=_ar1(diff), n_sims=300)
         rows.append({"estimator": name, "realized_vol": rv, "qlike": ql,
-                     "vol_vs_lw_ratio": rv / realized_vol(lw), "paired_t_vs_lw": t,
+                     "vol_vs_lw_ratio": rv / realized_vol(lw), "paired_t_vs_lw": t, "p": h["p"],
                      "ci_lo": lo, "ci_hi": hi, "mde": mde})
     # rewire null: average realized vol over seeds
     rw_vols = [realized_vol(np.concatenate(daily[f"__rewire{s}"])) for s in rewire_seeds]
