@@ -88,3 +88,10 @@ market adjustment. So the pre-registered statistic (incremental IC vs 0) cannot 
 - **Power, stated in advance**: at ≈490 holdout days the expected t of the largest graph-specific
   effect (C1 corr) is ≈ 1.3, i.e. roughly 25% power. A holdout null on this test therefore does
   **not** refute the development estimate; only a positive is informative.
+
+## Outcome
+
+Evaluated once on 2025-01-02 … 2026-12-16 (491 days); see RESULTS.md Run 13 and
+`results/search.phase_holdout.json`. Primary test: C1-correlation found (q 0.019); C1-co-holding
+(q 0.056) and C2-correlation (q 0.32) not. Graph-specific test (D1): none passes at 0.05
+(C1-correlation q 0.097).

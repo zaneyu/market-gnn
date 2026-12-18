@@ -44,9 +44,18 @@ signal, and decomposed where the apparent "graph alpha" actually comes from:
    positive claim on current membership. Nuance kept honest in both directions: every grid
    config has a *positive* gross Sharpe (+0.16 to +0.52), so the verdict is "no reliable
    selection," not "no effect anywhere." Reported at the same prominence as the original.
+6. **Daily, pre-registered, with a true holdout (Run 13): one small graph-relative signal
+   replicates; the GNN still does not.** Eleven daily candidates were fixed in advance and
+   developed on 2014–2024; three frozen finalists were tested once on 2025–2026 data fetched
+   afterwards. **Reversal relative to correlation-graph peers** replicated (holdout incremental
+   IC +0.013 beyond own returns, t 2.78, BH q 0.019; development +0.014). How much of it is the
+   *graph* is unresolved — random peers deliver most of it, and the graph-specific margin
+   (+0.008, t 2.17) misses the corrected bar (q 0.097) — and it is not a trading result (gross
+   breakeven 1.4 bp in development, flat in the holdout). The GNN lost to its matched MLP again.
 
 **Net:** the graph adds no return signal that survives leak-free, powered, control-checked
-evaluation; the one real-data return effect (short-horizon reversal) is a genuine
+evaluation at weekly frequency, and at daily frequency only a small peer-relative-reversal
+increment replicates out of sample, mostly not attributable to graph topology; the one real-data return effect (short-horizon reversal) is a genuine
 cross-sectional *association* that does **not** validate as a tradable strategy even gross —
 and this repo is the harness that separates real effects from the survivorship / overlap /
 over-smoothing / selection artifacts that make "alpha" look real.
@@ -78,14 +87,14 @@ indefinite-covariance leverage artifact, caught pre-merge — plus the reviewer 
 rejected on verification.
 
 ```bash
-pytest -q     # 98 tests (3 GNN/temporal skip without torch, 1 skips without the fetched 13F data)
+pytest -q     # 100 tests (3 GNN/temporal skip without torch, 1 skips without the fetched 13F data)
 ```
 
 ## Quickstart
 
 ```bash
 pip install -e ".[dev]"          # core + tests (no torch needed)
-pytest -q                        # 98 tests (94 in the torch-free CI job; the torch job runs the rest), ~85s
+pytest -q                        # 100 tests (96 in the torch-free CI job; the torch job runs the rest), ~85s
 python -m marketgnn.train --synthetic          # offline factor-market demo
 ```
 
@@ -213,7 +222,7 @@ return claims require the PIT path.**
 src/marketgnn/  splits · graph · features · evaluate · dataset · power · leadlag · robustness · signals · costs · conditioning · coholding[13F] · risk[covariance/GMVP] · figures · train
                 models/ (ridge · gbm · losses · gnn[MLP≡GNN] · temporal[GConvGRU])
                 data/   (download · universe[PIT membership] · cusip_map.csv)
-tests/          98 tests — leak/PIT/stat/power/lead-lag/coholding[+CUSIP validation]/temporal/risk[covariance]/volspill/overfit[PBO·DSR]/control/cost/conditioning harness
+tests/          100 tests — leak/PIT/stat/power/lead-lag/coholding[+CUSIP validation]/temporal/risk[covariance]/volspill/overfit[PBO·DSR]/control/cost/conditioning harness
 configs/        default.yaml
 paper/note.md   writeup
 ```

@@ -446,6 +446,68 @@ co-holding spill_resid IC series = **0.9978** with T_eff = 100 of 125 (0.9946 / 
 properly shrinks the effective sample). Above 0.95; conclusion and identification-limit framing
 unchanged. Reproduce with `python -m marketgnn.overfit --run11-ic`.
 
+## Run 13 — pre-registered daily search with a true holdout (2025–2026)
+
+Every earlier run used 2014–2024 and found no return signal from the graph at weekly frequency.
+Run 13 asks whether one exists at **daily** frequency, where lead-lag and reversal live, without
+turning the search into a specification hunt. The design, search space (N = 11), statistic and
+selection rule were committed in `docs/prereg-signal-search.md` **before** any number was computed;
+the finalists were committed before any post-2024 price was fetched; the holdout was evaluated
+once. (`python -m marketgnn.search --phase dev|holdout`; target = next-day beta-residual return;
+statistic = rank-IC **beyond the stock's own [r1, r5]**; fixed-b HAC p; BH-FDR.)
+
+**Development, 2014–2024 (2,506 days), all 11 candidates:**
+
+| candidate | graph | incr. IC | HAC t | q | rewire IC | real − rewire (t) |
+|-----------|-------|---------|-------|---|-----------|-------------------|
+| C1 peer-relative 1d reversal | correlation | +0.0142 | 5.85 | <0.001 | +0.0087 | +0.0055 (2.99) |
+| C1 | co-holding | +0.0109 | 5.01 | <0.001 | +0.0086 | +0.0023 (1.92) |
+| C1 | sector | +0.0108 | 4.15 | <0.001 | +0.0094 | +0.0013 (0.62) |
+| C2 peer-relative 5d reversal | correlation | +0.0115 | 4.98 | <0.001 | +0.0083 | +0.0032 (1.87) |
+| C2 | co-holding | +0.0099 | 4.47 | <0.001 | +0.0084 | +0.0014 (1.22) |
+| C2 | sector | +0.0100 | 4.20 | <0.001 | +0.0086 | +0.0013 (0.63) |
+| C3 daily lead-lag | correlation | +0.0077 | 2.37 | 0.03 | +0.0006 | +0.0071 (2.02) |
+| C3 | co-holding | +0.0055 | 1.86 | 0.09 | −0.0006 | +0.0061 (1.87) |
+| C3 | sector | +0.0022 | 0.65 | 0.52 | +0.0014 | +0.0008 (0.21) |
+| GNN − MLP (paired) | correlation | −0.0033 | −0.99 | 0.37 | — | — |
+| GNN − MLP (paired) | co-holding | −0.0038 | −1.58 | 0.14 | — | — |
+
+**Read (development).** The learned GNN again adds nothing over its matched MLP — now at daily
+frequency too, and slightly *negative*. The peer-relative reversals look strong, but their
+**rewire controls are strong as well**: subtracting the mean of *random* peers already beats a
+linear correction for own reversal, because the rank-IC rewards nonlinear own-reversal and
+market adjustment. The graph-specific part is the real-minus-rewire column, largest on the
+correlation graph. This was recorded as deviation D1 (a graph-specific paired test, added before
+the holdout was fetched), with the warning that holdout power for it was only ~25%.
+
+**Holdout, 2025-01-02 … 2026-12-16 (491 days), the three frozen finalists, evaluated once:**
+
+| finalist | incr. IC (dev) | HAC t | q | real − rewire | t | q | verdict |
+|----------|---------------|-------|---|---------------|---|---|---------|
+| **C1 correlation** | **+0.0132** (+0.0142) | **2.78** | **0.019** | +0.0079 | 2.17 | 0.097 | **replicates**; graph-specific part not significant after BH |
+| C1 co-holding | +0.0086 (+0.0109) | 2.12 | 0.056 | +0.0028 | 1.11 | 0.40 | no |
+| C2 correlation | +0.0050 (+0.0115) | 0.99 | 0.32 | −0.0011 | −0.33 | 0.74 | no |
+
+**Read (holdout).** The pre-registered primary test **replicates for one finalist**: reversal of a
+stock's move *relative to its correlation-graph peers* adds +0.013 rank-IC beyond the stock's own
+returns, in two years the study had never seen, at almost exactly its development size. That is
+the repo's first out-of-sample-confirmed return signal that involves a graph. Two qualifications
+keep it small:
+
+1. **How much of it is the graph is not established.** The graph-specific part (real minus random
+   peers) is positive in both periods and *larger* in the holdout (+0.0079, t 2.17, p 0.03), but
+   it misses the pre-declared BH bar (q 0.097). Much of the effect is "reversal relative to *some*
+   peer average", which random peers also deliver.
+2. **It is not a trading result.** Exploratory, not pre-registered: a daily quintile long-short
+   on the raw signal turns over ~3.1×/day and breaks even at **1.4 bp** one-way in development
+   (gross Sharpe 0.86) — below the ~2–5 bp large-cap cost — and earned **+0.2 bp/day gross**
+   (Sharpe 0.03) in the holdout, because plain own-reversal, which the raw signal still contains,
+   *lost* money in 2025–26 (IC −0.006). The replicated piece is the increment beyond own
+   reversal, which a portfolio would have to isolate by hedging own reversal out.
+
+Search accounting: 11 candidates, all reported; 3 finalists; 1 holdout look. The holdout used
+the Dec-2023 co-holding snapshot (conservative; newer 13F data was not fetched).
+
 ## Headline (twelve runs)
 
 The contemporaneous graph is a **red herring** (Runs 1-2: frozen ≈ dynamic ≈ none; GNN ≈ MLP).
