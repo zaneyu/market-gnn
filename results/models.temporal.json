@@ -1,0 +1,45 @@
+{
+ "module": "models.temporal",
+ "argv": [],
+ "started_utc": "2026-12-18T21:12:51+00:00",
+ "seconds": 28.4,
+ "git": {
+  "sha": "23505343e89c704655920f6b7cd60ee5cc7b1435",
+  "dirty": true
+ },
+ "versions": {
+  "python": "3.11.12",
+  "numpy": "2.4.6",
+  "pandas": "3.0.3",
+  "scipy": "1.17.1",
+  "scikit-learn": "1.9.0",
+  "torch": "2.12.1"
+ },
+ "inputs": {
+  ".cache/13f/2014q1.zip": "1eed2271b257a12de95d5cdf3d74d87c7752c044070f9556c67a1c1d0d56fe47",
+  ".cache/13f/2015q1.zip": "96ab4cb60063beb98317ce3e2558b3539546e54485fdb1c68adcd33b5634a6ee",
+  ".cache/13f/2016q1.zip": "c9be070b3dd907eed28ac5bcc419bbc61d2aae44d276d69880febb57ae3271b1",
+  ".cache/13f/2017q1.zip": "edeb7e682ca82cf49a1cded13ae82177126f3284a0464d46d7b58849e652c587",
+  ".cache/13f/2018q1.zip": "a233fd802ed028f47743af5a82974adea2e44223ac02978bb6db4ef6e2af6cff",
+  ".cache/13f/2019q1.zip": "ddc49b87210a9f12efac87468c293809b49f4ccd8d7c022cdfff5321e423f5c8",
+  ".cache/13f/2020q1.zip": "126e228c522a385eaa8f3daa2af732992d727844d545ceb791ee5bb97fa5a8dd",
+  ".cache/13f/2021q1.zip": "8ec0c2bd8083bd2a6cb979b746ac205b7eb09d36d33264797067c5fe5f2a80e6",
+  ".cache/13f/2022q1.zip": "d2b47bc3f5a677d42c4370e50d3bcdd13029f2683604963f4f5058567a8fe4e6",
+  ".cache/13f/2023q1.zip": "b7dbfa5b3bde3a5e822872885becfb486a498a037c18e151267ebc01d8a69dd7",
+  ".cache/13f/2024q1.zip": "ea5e5a9a0124a3d068d723cff502dc33b4ecbf7d0bf1b1ddad9e216a815ed6d9",
+  "data_manifest.json": "adc4a2a8509a0b9c0c79ce5ac8b2ac52554ad077ae3eadb2cf85953634f14a8e",
+  "src/marketgnn/data/cache/extended_mkt.parquet": "953dffc53358083ae768e614fe7ba2292299cccbfbe7dd09bf0dc21e1ec85984",
+  "src/marketgnn/data/cache/extended_px.parquet": "a98462f1df70293e42288e024ee827ae3399654dd8b91894a34af5d79046d521",
+  "src/marketgnn/data/cache/extended_vol.parquet": "868bfe9d2dbe79f34e8fb59c32504af8817b3e6b9aa44fc480b034394f2f919a",
+  "src/marketgnn/data/cache/prices_mkt.parquet": "bd7860f9d1fb8cca89c9de16e0834078150271aaeda89272edad55f7156285f5",
+  "src/marketgnn/data/cache/prices_px.parquet": "f3c506234580c77c54e2e0f5b68cdb90faaf0c0071b0b4be7980243bcb9e70f5",
+  "src/marketgnn/data/cache/prices_vol.parquet": "a3b3fb71b557b54855bfd47edb3c05811459b5ae2ea3ab85b17951f8a4eeaf01",
+  "src/marketgnn/data/cusip_map.csv": "8ff1f6987223695bc0aecede59543986b02797abee8a87eeed6aaa792ea6f4d7"
+ },
+ "output": [
+  "=== temporal GConvGRU A/B over the coholding graph, real data (2014-2024) ===",
+  "          graph  mean_ic  hac_t      p  n_dates",
+  "            yes   +0.005 +0.363 +0.718      181",
+  "no (self-loops)   +0.007 +0.513 +0.613      181"
+ ]
+}

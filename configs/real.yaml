@@ -1,0 +1,27 @@
+# Real-data config for Run 2 and the primary endpoint (H1). `python -m marketgnn.train --config configs/real.yaml`
+# 90-name default universe, 2014-2024 (the pinned data_manifest.json panel).
+synthetic: false
+
+# ablation grid
+graph_kinds: [none, correlation]               # Run 2 grid: integrity check + the real test
+models: [mlp, gnn]         # matched pair; primary endpoint (H1) runs on these
+targets: [ret, vol]        # returns (hard, H1) + volatility (anchor, H3)
+
+# features / graph
+label_horizon: 5           # trading days ahead for the label
+corr_window: 60            # trailing window for correlation edges
+k: 10                      # neighbours per node
+nbr_lookback: 21           # window for the neighbour-return feature
+warmup: 260                # min history before the first cross-section
+
+# rebalance + purged walk-forward (units = rebalance steps)
+rebal_freq: W              # weekly cadence
+purge_steps: 1             # label horizon in rebalance steps (weekly label ~ 1 step)
+embargo_steps: 2           # extra gap before each test block
+n_test: 26                 # ~half a year of weekly test blocks
+min_train: 160             # first test after ~3y of weekly history
+step: 26
+seed: 0
+
+start: "2014-01-01"
+end: "2024-12-31"

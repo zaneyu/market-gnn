@@ -50,19 +50,30 @@ stopping, equal budget). `none` is the integrity check; `correlation` is the rea
 
 | graph        | model | target | mean IC | HAC t | FDR sig |
 |--------------|-------|--------|---------|-------|---------|
-| none         | mlp   | vol    | +0.483  | 46.8  | yes     |
-| none         | gnn   | vol    | +0.483  | 46.8  | yes     |
-| correlation  | mlp   | vol    | +0.489  | 44.5  | yes     |
-| correlation  | gnn   | vol    | +0.486  | 42.9  | yes     |
-| correlation  | mlp   | ret    | +0.001  | 0.07  | no      |
-| correlation  | gnn   | ret    | +0.009  | 0.49  | no      |
+| none         | mlp   | vol    | +0.481  | 43.8  | yes     |
+| none         | gnn   | vol    | +0.481  | 43.8  | yes     |
+| correlation  | mlp   | vol    | +0.477  | 43.2  | yes     |
+| correlation  | gnn   | vol    | +0.475  | 40.8  | yes     |
+| correlation  | mlp   | ret    | +0.004  | 0.35  | no      |
+| correlation  | gnn   | ret    | +0.014  | 1.10  | no      |
+
+(Rerun in Round 4 with `python -m marketgnn.train --config configs/real.yaml`, 338 test dates;
+the earlier figures were mlp/gnn ret +0.001/+0.009 and vol 0.489/0.486, the same picture. GNN
+training is not bit-deterministic across torch versions, so expect the third decimal to move.)
+
+**Primary endpoint (H1) on real data** — first run in Round 4; before that it existed only on
+synthetic data. Paired per-date IC difference, GNN minus MLP, correlation graph, target = return:
+**ΔIC +0.0105, HAC t 1.09, p 0.28, 95% block-bootstrap CI [−0.008, +0.029], MDE₈₀ 0.030, n = 338.**
+No significant message-passing gain. The MDE is above the ~0.005–0.02 edge a plausible
+message-passing gain would have, so H1 stays underpowered for a small edge: the estimate is
+consistent with zero and with a small positive effect.
 
 **Read:**
-1. **Integrity check passes on real data:** `none` GNN == MLP to the digit (0.483/0.483) —
+1. **Integrity check passes on real data:** `none` GNN == MLP to the digit (0.481/0.481) —
    zeroing the graph recovers the MLP exactly. The A/B is clean.
-2. **Topology adds nothing.** On volatility, message passing over the correlation graph makes
-   it *slightly worse* (0.489 → 0.486) — over-smoothing, as predicted. On returns, both are
-   indistinguishable from zero (GNN +0.009, HAC t 0.49, n.s.).
+2. **Topology adds nothing detectable.** On volatility, message passing over the correlation graph
+   makes it *slightly worse* (0.477 → 0.475) — over-smoothing, as predicted. On returns, both are
+   indistinguishable from zero (GNN +0.014, HAC t 1.10, n.s.).
 
 **Bottom line across both runs:** the graph does not earn its keep on this data — not as a
 frozen or dynamic feature (Run 1), not as GNN topology (Run 2). That is the honest, controlled
@@ -138,8 +149,8 @@ finds nothing**. So a null on real data means *absent*, not *undetectable*.
 |-------------|---------------|---------|-------|-------|---------|
 | sector      | leadlag       | +0.006  | 0.64  | 0.027 | no      |
 | sector      | leadlag_resid | +0.008  | 1.17  | 0.022 | no      |
-| correlation | leadlag       | −0.008  | −0.75 | 0.032 | no      |
-| rewire      | leadlag       | +0.000  | −0.01 | 0.014 | no      |
+| correlation | leadlag       | −0.008  | −0.75 | 0.033 | no      |
+| rewire      | leadlag       | +0.000  | +0.06 | 0.008 | no      |
 
 **Read — a POWERED null, which is the actual result:** we had 80% power to detect an IC of
 ~0.03 (the lead-lag literature implies ~0.02-0.04) and found ~0.006. Industry/correlation
@@ -202,12 +213,13 @@ lead-lag literature (Anton–Polk, "Connected Stocks", JF 2014) points at a *gen
 stocks held by the **same institutions** comove and lead-lag through correlated fund flows.
 So build that graph from the actual filings and run the identical harness on it. Source:
 the SEC's structured **13F** datasets — 11 year-end snapshots (Dec-2013 … Dec-2023), **~2,500–
-5,800 filing institutions per snapshot** (median ~3,600, printed at runtime), covering all 90
-names in the latest snapshot (fewer in the earliest years, before names like META/ABBV/PYPL were
-public — a coverage figure the runner prints, not folklore). Two stocks are linked by the cosine
-of their binary institutional-holder vectors (kNN, k=10; avg degree ~16.9). **Point-in-time by
+5,800 filing institutions per snapshot** (median ~4,000, printed at runtime), with every listed
+universe name held by ≥203 filers in every snapshot (PYPL is absent before its 2015 listing).
+*Revised in Round 4 (REVIEW.md): an earlier CUSIP map left TMUS, RTX, GE, LIN and the early years
+of AVGO/BKNG/SPGI/GOOGL isolated; the tables below are from the corrected map.* Two stocks are
+linked by the cosine of their binary institutional-holder vectors (kNN, k=10; avg degree ~17.5). **Point-in-time by
 construction:** the `{Y}q1` dataset holds Dec-(Y-1) positions filed within the 45-day deadline
-and public from ~mid-Feb Y, and each snapshot graph is only applied to dates on/after its public
+and public the business day after the (holiday-rolled) Feb-14 deadline, and each snapshot graph is only applied to dates on/after its public
 date. Two PIT guards in the loader make that exact: an **exact `13F-HR`** match (restated
 amendments excluded) and a **`FILING_DATE <= public`** filter (tardy filers not yet public are
 dropped). (`python -m marketgnn.coholding`; ticker→CUSIP in the committed, auditable,
@@ -217,9 +229,12 @@ check-digit-validated `data/cusip_map.csv`.)
 
 | edges       | signal        | mean IC | HAC t | MDE₈₀ | FDR sig |
 |-------------|---------------|---------|-------|-------|---------|
-| coholding   | leadlag       | +0.027  | 4.05  | 0.020 | **yes** |
-| coholding   | leadlag_resid | +0.026  | 4.02  | 0.020 | **yes** |
-| rewire      | leadlag       | −0.007  | −2.59 | 0.018 | no      |
+| coholding   | leadlag       | +0.080  | 12.02 | 0.018 | **yes** |
+| coholding   | leadlag_resid | +0.080  | 12.02 | 0.018 | **yes** |
+| rewire      | leadlag       | −0.006  | −1.59 | 0.010 | no      |
+
+(The planted graph is now served on every synthetic date; before Round 4 the provider handed
+those dates older snapshots than the one planted, which understated recovery at +0.027.)
 
 The pipeline **recovers** a planted effect over *this* graph and the degree-preserving rewire
 finds nothing — so, as everywhere in this repo, a null on the real data is *absent*, not
@@ -229,13 +244,13 @@ finds nothing — so, as everywhere in this repo, a null on the real data is *ab
 
 | edges       | signal        | mean IC | HAC t | p    | MDE₈₀ | FDR sig |
 |-------------|---------------|---------|-------|------|-------|---------|
-| coholding   | leadlag       | +0.012  | 1.40  | 0.16 | 0.025 | no      |
-| coholding   | leadlag_resid | +0.011  | 1.57  | 0.12 | 0.021 | no      |
-| rewire      | leadlag       | +0.003  | +0.89 | 0.37 | 0.014 | no      |
+| coholding   | leadlag       | +0.012  | 1.34  | 0.18 | 0.026 | no      |
+| coholding   | leadlag_resid | +0.011  | 1.52  | 0.13 | 0.021 | no      |
+| rewire      | leadlag       | −0.000  | −0.17 | 0.87 | 0.008 | no      |
 
 **Read — a *powered* null on the real economic link, which is the stronger result.** Even the
 genuine co-holding graph the literature points to adds **no lead-lag return signal that
-survives** on liquid large-caps: IC +0.012 with 80% power to detect ~0.025, not significant,
+survives** on liquid large-caps: IC +0.012 with 80% power to detect ~0.026, not significant,
 rewire-null clean, above the own-momentum control. It is directionally the *warmest* linkage
 tested (+0.012 vs the sector/correlation proxies' +0.006 / −0.008 in Run 5) — consistent with a
 real-but-tiny effect — but it does not clear the bar. This closes the "maybe the proxy graph
@@ -270,12 +285,14 @@ carries the signal — the A/B is doing real work.
 
 | graph            | mean IC (OOS) | HAC t | p    |
 |------------------|---------------|-------|------|
-| yes (co-holding) | +0.006        | 0.44  | 0.66 |
+| yes (co-holding) | +0.005        | 0.36  | 0.72 |
 | no (self-loops)  | +0.007        | 0.51  | 0.61 |
+
+(Round 4 rerun on the corrected co-holding graph; was +0.006, t 0.44.)
 
 **Read — the null survives a learned model that CAN see time.** Given the real economic
 link *and* the capacity to exploit temporal structure, the GConvGRU's graph variant scores
-+0.006 IC — if anything *below* its own graph-blindfolded twin (+0.007), and neither clears
++0.005 IC — if anything *below* its own graph-blindfolded twin (+0.007), and neither clears
 significance (t < 1). So the earlier lead-lag nulls were **not a modelling limitation** — a
 linear zero-parameter read and a learned spatiotemporal network reach the same answer on these
 names. Same conclusion, one more escape hatch (\"you just needed a bigger model\") closed.
@@ -295,29 +312,32 @@ Every graph estimator must beat a degree-preserving **rewire** of the same graph
 HAC/block-bootstrap test vs Ledoit–Wolf. (`python -m marketgnn.risk`; 90 large-caps, 101 monthly
 rebalances 2016–2024, 252-day window.)
 
-| estimator | realized vol | QLIKE | vol vs LW | paired t vs LW |
-|-----------|-------------|-------|-----------|----------------|
-| sample | 16.5% | 2.81 | 1.11 | +6.06 |
-| diagonal | 16.2% | 38.3 | 1.09 | +3.09 |
-| **ledoit_wolf** | **14.9%** | **1.55** | 1.00 | — |
-| masked (co-holding, cov-space) | 15.1% | 1.92 | 1.017 | +1.03 |
-| masked (correlation, cov-space) | 15.1% | 2.03 | 1.015 | +0.86 |
-| glasso (co-holding, precision) | **14.6%** | 1.82 | **0.98** | **−1.55** |
-| rewire null (co-holding) | 15.4% | — | 1.036 | — |
+| estimator | realized vol | QLIKE | vol vs LW | paired t vs LW | p |
+|-----------|-------------|-------|-----------|----------------|---|
+| sample | 16.5% | 2.81 | 1.11 | +6.06 | <0.001 |
+| diagonal | 16.2% | 38.3 | 1.09 | +3.09 | 0.002 |
+| **ledoit_wolf** | **14.9%** | **1.55** | 1.00 | — | — |
+| masked (co-holding, cov-space) | 15.4% | 1.95 | 1.035 | **+2.48** | **0.015** |
+| masked (correlation, cov-space) | 15.1% | 2.03 | 1.015 | +0.86 | 0.40 |
+| glasso (co-holding, precision) | **14.7%** | 1.81 | **0.987** | −1.33 | 0.18 |
+| rewire null (co-holding) | 15.4% | — | 1.035 | — | — |
 
-**Read — every estimator clusters near Ledoit–Wolf, and no graph structure significantly beats it.**
-Shrinkage genuinely helps — plain **sample** (16.5%, t +6.06) and **diagonal** (16.2%, t +3.09) are
-significantly *worse* than LW. But every graph-structured estimator lands **statistically
-indistinguishable from Ledoit–Wolf** (all |t| < 1.96): the precision-space **graphical lasso**
-(14.6%, ratio 0.98, t −1.55) marginally under it, the covariance-space **masked** estimators (both
-15.1%, t +1.03 / +0.86) marginally over it, and all marginally *worse* on QLIKE (the variance-
-forecast loss). The real co-holding graph does edge its own degree-preserving **rewire** (masked
-15.1% / glasso 14.6% vs rewire 15.4%) — so topology carries a *little* information — but the margin
-is well inside noise. Regime-conditioned, glasso's tiny edge is ~uniform across high- and low-
-correlation periods (log-var ratio −0.038 vs −0.034, spread −0.005) — no crisis concentration.
+**Read — no graph structure beats Ledoit–Wolf, and the covariance-space co-holding mask is
+significantly worse.** Shrinkage genuinely helps — plain **sample** (16.5%, t +6.06) and **diagonal**
+(16.2%, t +3.09) are significantly *worse* than LW. The precision-space **graphical lasso** (14.7%,
+ratio 0.987, t −1.33, p 0.18) sits marginally under LW, not significantly. The covariance-space
+**masked** estimators sit over it: the correlation mask insignificantly (t +0.86), the co-holding
+mask **significantly** (15.4%, t +2.48, p 0.015) — and that mask is no better than its own
+degree-preserving rewire (1.035 vs 1.035), so its topology carries nothing a random graph of the
+same degrees doesn't. Glasso does beat the rewire (14.7% vs 15.4%), the one hint that topology
+carries a little information, but its edge over LW is inside noise. Regime-conditioned, the edge
+is ~uniform across high- and low-correlation periods (spread +0.001) — no crisis concentration.
+*(Revised in Round 4: with the corrected CUSIP map and size-correct HAC p-values the co-holding
+mask moved from "indistinguishable" (t +1.03) to significantly worse.)*
 
 So the null extends from alpha to **risk**: on liquid large-caps a graph-structured covariance adds
-no *significant* out-of-sample improvement over standard constant-correlation shrinkage, whether the
+no *significant* out-of-sample improvement over standard constant-correlation shrinkage (and the
+naive covariance-space mask is a significant *deterioration*), whether the
 graph enters as a shrinkage target or as precision-matrix sparsity. Bracketed as always by a
 **positive control** (on a synthetic block market where the graph genuinely *is* the covariance
 structure, the same masked estimator beats sample and the mean rewire — the harness has power) and
@@ -357,15 +377,19 @@ proves the two-regressor design kills the pure level confound: naive +0.36 → i
 
 | edges | signal | mean IC | HAC t | p | MDE₈₀ | FDR sig |
 |-------|--------|---------|-------|------|-------|---------|
-| coholding | spill_raw | −0.038 | −1.15 | 0.25 | 0.089 | no |
-| **coholding** | **spill_resid** | **+0.038** | **+2.65** | **0.008** | 0.038 | **yes** |
-| rewire | spill_resid | +0.009 | +1.19 | 0.23 | 0.027 | no |
-| (none) | own_vol | +0.510 | +28.1 | <0.001 | 0.049 | no |
+| coholding | spill_raw | −0.038 | −1.12 | 0.29 | 0.100 | no |
+| **coholding** | **spill_resid** | **+0.038** | **+3.05** | **0.005** | 0.036 | **yes** |
+| rewire | spill_resid | +0.009 | +1.73 | 0.097 | 0.016 | no |
+| (none) | own_vol | +0.510 | +25.2 | <0.001 | 0.054 | no |
+
+(Round 4: corrected CUSIP map, size-correct HAC, rewire stats on the 3-seed average. The rewire
+row is closer to the line than before — p 0.097 — which is worth watching: part of the
+"topology" signal may be degree structure.)
 
 **Read — the repo's first real-data positive graph row, reported with its pre-registered
 epistemic ceiling.** After controlling own vol (short and long), neighbours' vol innovations
 carry **FDR-significant incremental information** about a stock's forward volatility along the
-real co-holding topology (+0.038, t 2.65, sitting exactly at the design's MDE), and the
+real co-holding topology (+0.038, t 3.05, at the design's MDE of 0.036), and the
 degree-preserving rewire is clean — so the information travels through *this* topology, not any
 random graph of the same degree. What it does NOT establish: directed transmission. The
 pre-registered confound simulation shows shared factor-vol exposure alone can generate resid IC
@@ -384,7 +408,7 @@ a **deflated Sharpe** that accounts for search? Pre-registered: grid `lookback �
 horizon ∈ {1,3,5}` (9 configs), each converted to a DAILY series via Jegadeesh–Titman
 overlapping tranches (mixed-horizon step-sampling would put configs on incompatible axes);
 quintile (q=0.2) long-short, gross; S=16 contiguous blocks with a 4-day boundary embargo, all
-12,870 splits enumerated; PBO convention = strictly-below-median (noise ⇒ 4/9 ≈ 0.444);
+12,870 splits enumerated; PBO convention = strictly-below-median (noise ⇒ 4/9 ≈ 0.444; under the inclusive convention, which counts the median rank as overfit, noise ⇒ 5/9 ≈ 0.556 and this grid's PBO is 0.639 — same verdict);
 DSR at N ∈ {9, 25, 100} with iid-T and HAC-T_eff variants. (`python -m marketgnn.overfit`.)
 
 | item | value |
@@ -418,7 +442,7 @@ q=0.2 **quintiles** — label fixed at the source.)
 
 **Run 11's IC gets the same treatment and survives it:** `ic_psr` (PSR with the HAC-aware
 effective sample size; N=1 — the config was pre-registered, nothing was searched) on the
-co-holding spill_resid IC series = **0.9946** with T_eff = 85 of 125 (positive autocorrelation
+co-holding spill_resid IC series = **0.9978** with T_eff = 100 of 125 (0.9946 / 85 before Round 4) (positive autocorrelation
 properly shrinks the effective sample). Above 0.95; conclusion and identification-limit framing
 unchanged. Reproduce with `python -m marketgnn.overfit --run11-ic`.
 
@@ -433,19 +457,17 @@ is ~90% persistence (Run 3), and inclusion-timing correction shrinks the already
 (Run 4).
 
 A **learned spatiotemporal model** (GConvGRU, Run 9) — given the real link *and* the
-capacity to use time — reaches the same null (graph +0.006 vs no-graph +0.007, both n.s.),
+capacity to use time — reaches the same null (graph +0.005 vs no-graph +0.007, both n.s.),
 after recovering a planted effect (+0.067, t 3.9); so the null is not a modelling limitation.
 
 The null even extends to **risk** (Run 10): a graph-structured covariance feeding a minimum-variance
-portfolio adds no *significant* out-of-sample vol reduction over Ledoit–Wolf — every graph estimator
-(precision-space graphical lasso 0.98× and covariance-space masked ~1.02×) is statistically
-indistinguishable from LW (all |t| < 1.96), while plain sample/diagonal are significantly worse.
-The real graph edges its own rewire but not significantly — bracketed by a block-structure positive
+portfolio adds no *significant* out-of-sample vol reduction over Ledoit–Wolf — no graph estimator beats Ledoit–Wolf: the precision-space **graphical lasso** (0.987× LW's vol, t −1.33) is indistinguishable from it, and the covariance-space co-holding mask is significantly *worse* (1.035×, t +2.48, p 0.015) and no better than its own rewire; plain
+sample/diagonal are significantly worse. Glasso edges the rewire but not LW — bracketed by a block-structure positive
 control that proves the harness has power.
 
 The one channel that *does* light up is **volatility information** (Run 11): neighbours' vol
 innovations carry FDR-significant incremental information about own forward vol along the real
-co-holding topology (+0.038, t 2.65, rewire-clean) — but the pre-registered identification limit
+co-holding topology (+0.038, t 3.05, rewire-clean) — but the pre-registered identification limit
 applies: shared factor-vol exposure alone can generate more than that in simulation, so it is
 "information along the topology," not demonstrated transmission. Own persistence still dominates
 (+0.510). Return channels: all null.
@@ -454,9 +476,10 @@ The **pre-registered primary endpoint (H1)** is tested directly, not eyeballed: 
 per-date IC-difference series (GNN minus MLP on the same dates/universe) with a HAC t and
 block-bootstrap CI (`train.primary_endpoint`). It isolates the incremental value of *message-
 passing* over an already-graph-informed MLP (both consume the neighbour-return feature).
-Synthetic: ΔIC +0.005, t 0.33, p 0.75 — no GNN-over-MLP gap. Honest power note: the MDE (~0.047)
-sits *above* a plausible message-passing edge (~0.005–0.02), so H1 is **underpowered for a small
-edge** — it is consistent with, but does not rule out, one. The broader "graph adds return
+Synthetic: ΔIC +0.005, t 0.33, p 0.75. **Real data (Round 4): ΔIC +0.0105, t 1.09, p 0.28, CI
+[−0.008, +0.029], MDE 0.030** — no GNN-over-MLP gap. Honest power note: the MDE sits *above* a
+plausible message-passing edge (~0.005–0.02), so H1 is **underpowered for a small edge** — it is
+consistent with, but does not rule out, one. The broader "graph adds return
 signal" question is carried by the zero-parameter lead-lag test (Runs 5/8) and its planted-signal
 power, not by H1.
 

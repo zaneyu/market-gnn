@@ -25,8 +25,8 @@ signal, and decomposed where the apparent "graph alpha" actually comes from:
    **recovers it** (IC 0.089, HAC t 9.6, rewire-null clean) — proving power — then on real
    data find ~0.006 with **80% power to detect ~0.03**. And it is not a proxy artefact: a
    graph of genuine **13F institutional co-holding** (Anton–Polk "Connected Stocks", built
-   from the actual SEC filings, PIT) is *also* a powered null (IC +0.012, HAC t 1.4, 80% power
-   to detect ~0.025, rewire-clean) — the warmest linkage tested, still not significant. Absent,
+   from the actual SEC filings, PIT) is *also* a powered null (IC +0.012, HAC t 1.3, 80% power
+   to detect ~0.026, rewire-clean) — the warmest linkage tested, still not significant. Absent,
    not undetectable; consistent with the effect living in small/illiquid names this universe
    excludes.
 3. **The vol "predictability" is ~90% persistence** — a naive trailing-vol forecast gets 0.435
@@ -78,14 +78,14 @@ indefinite-covariance leverage artifact, caught pre-merge — plus the reviewer 
 rejected on verification.
 
 ```bash
-pytest -q     # 91 tests (3 GNN/temporal skip without torch, 1 skips without the fetched 13F data)
+pytest -q     # 98 tests (3 GNN/temporal skip without torch, 1 skips without the fetched 13F data)
 ```
 
 ## Quickstart
 
 ```bash
 pip install -e ".[dev]"          # core + tests (no torch needed)
-pytest -q                        # 91 tests (87 in torch-free CI), ~70s
+pytest -q                        # 98 tests (94 in the torch-free CI job; the torch job runs the rest), ~85s
 python -m marketgnn.train --synthetic          # offline factor-market demo
 ```
 
@@ -101,7 +101,8 @@ Returns → honest null; volatility → real, FDR-significant signal. Note `hac_
 on every row: the Newey–West correction deflating the autocorrelation-inflated t-stat.
 
 To train the GNN vs the matched MLP (the primary H1 test): `pip install -e ".[gnn]"` then
-`python -m marketgnn.train --synthetic --models mlp,gnn`.
+`python -m marketgnn.train --synthetic --models mlp,gnn` (synthetic) or
+`python -m marketgnn.train --config configs/real.yaml` (real data, Run 2 + H1).
 
 ## How it works
 
@@ -120,12 +121,14 @@ To train the GNN vs the matched MLP (the primary H1 test): `pip install -e ".[gn
   and universe) with a HAC t-stat, block-bootstrap CI, and an MDE — the exact estimand
   `power.py` is built for, reported *outside* the FDR family, not eyeballed from two separate
   IC-vs-zero rows. H1 isolates the incremental value of **message-passing** over an already
-  graph-informed MLP (both see the neighbour-return feature). (Synthetic: ΔIC +0.005, t 0.33,
-  p 0.75; MDE ~0.047 — above a plausible message-passing edge of ~0.005–0.02, so this endpoint
+  graph-informed MLP (both see the neighbour-return feature). (Real data: ΔIC +0.0105, t 1.09,
+  p 0.28, 95% CI [−0.008, +0.029]; synthetic: +0.005, t 0.33. MDE 0.030 real / ~0.047 synthetic — above a plausible message-passing edge of ~0.005–0.02, so this endpoint
   is *underpowered for a small edge*: consistent with, not ruling out, one. The broader "graph
   adds signal" claim rests on the zero-parameter lead-lag test and the planted-recovery power.)
 - **Evaluation** (`evaluate.py`) — per-date rank-IC aggregated with **Newey–West/HAC**
-  t-stats and a **block bootstrap** (labels are autocorrelated; i.i.d. inference overstates
+  t-stats (lag = max of the rule of thumb and the Andrews AR(1) plug-in; p-values from the
+  fixed-b reference distribution, so size stays near nominal under persistence) and a
+  **block bootstrap** (labels are autocorrelated; i.i.d. inference overstates
   significance). One pre-registered primary endpoint (H1); the grid is **BH-FDR** controlled.
 - **Splits** (`splits.py`) — **purged, embargoed walk-forward**: training labels whose
   horizon overlaps the test window are removed.
@@ -137,7 +140,7 @@ To train the GNN vs the matched MLP (the primary H1 test): `pip install -e ".[gn
 - **Temporal GNN** (`models/temporal.py`) — a **GConvGRU** (graph-conv spatial layer → GRU
   over dates): the *learned* counterpart to the zero-parameter lead-lag signal, with the same
   `use_graph` blindfold A/B. It recovers a planted lead-lag (IC +0.067, t 3.9; blindfold −0.012,
-  n.s.) then nulls on real data (graph +0.006 vs no-graph +0.007, both n.s. — the graph if
+  n.s.) then nulls on real data (graph +0.005 vs no-graph +0.007, both n.s. — the graph if
   anything hurts) — the null isn't a modelling limitation.
 - **Robustness** (`robustness.py`) — vol model vs the naive random-walk forecast (rank-IC and
   QLIKE), showing how much of the vol IC is mere persistence.
@@ -168,17 +171,14 @@ To train the GNN vs the matched MLP (the primary H1 test): `pip install -e ".[gn
   PSD-projected conditional-independence shrinkage target and a per-edge **graphical lasso** on the
   precision matrix), forms the **global minimum-variance portfolio**, and scores out-of-sample
   realized vol and QLIKE against Ledoit–Wolf, with a degree-preserving rewire null and a
-  block-structure positive control. Finding (Run 10): the null extends from alpha to risk — every
-  graph estimator (graphical lasso 0.98× LW's vol, masked ~1.02×) is *statistically indistinguishable*
-  from Ledoit–Wolf (all |t| < 1.96), while plain sample/diagonal are significantly worse; the real
-  graph edges its own rewire but not significantly. No graph structure meaningfully improves
-  covariance estimation here.
+  block-structure positive control. Finding (Run 10): the null extends from alpha to risk — no graph estimator beats Ledoit–Wolf: the precision-space **graphical lasso** (0.987× LW's vol, t −1.33) is indistinguishable from it, and the covariance-space co-holding mask is significantly *worse* (1.035×, t +2.48, p 0.015) and no better than its own rewire; plain
+  sample/diagonal are significantly worse. No graph structure improves covariance estimation here.
 - **Vol spillover** (`volspill.py`, Run 11) — the Diebold–Yilmaz-inspired channel: do
   neighbours' **vol innovations** (σ20 − σ250; a naive vol-*level* signal is structurally
   confounded by graph-clustered vol levels, and the rewire null is blind to that) predict own
   forward vol beyond own σ20 AND σ250? Planted spatial-ARCH recovery proves power; a
   control-validation test proves the innovation design kills the level confound. Finding: the
-  repo's **first real-data positive graph row** — +0.038, HAC t 2.65, FDR-sig, rewire-clean,
+  repo's **first real-data positive graph row** — +0.038, HAC t 3.05, FDR-sig, rewire-clean,
   sitting exactly at the design's MDE (borderline-powered, not a precise magnitude) —
   reported with its pre-registered identification limit: shared factor-vol *exposure* is
   observationally equivalent to transmission in this design (simulation: exposure alone can
@@ -213,7 +213,7 @@ return claims require the PIT path.**
 src/marketgnn/  splits · graph · features · evaluate · dataset · power · leadlag · robustness · signals · costs · conditioning · coholding[13F] · risk[covariance/GMVP] · figures · train
                 models/ (ridge · gbm · losses · gnn[MLP≡GNN] · temporal[GConvGRU])
                 data/   (download · universe[PIT membership] · cusip_map.csv)
-tests/          91 tests — leak/PIT/stat/power/lead-lag/coholding[+CUSIP validation]/temporal/risk[covariance]/volspill/overfit[PBO·DSR]/control/cost/conditioning harness
+tests/          98 tests — leak/PIT/stat/power/lead-lag/coholding[+CUSIP validation]/temporal/risk[covariance]/volspill/overfit[PBO·DSR]/control/cost/conditioning harness
 configs/        default.yaml
 paper/note.md   writeup
 ```

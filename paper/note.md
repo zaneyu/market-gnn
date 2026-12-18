@@ -35,7 +35,7 @@ real-data run is inclusion-corrected but not fully survivorship-free (needs CRSP
   vectors), the identical harness run on a genuine link rather than the correlation/sector proxy.
 - **Learned temporal model:** a GConvGRU (graph-conv per date → GRU over dates) with the same
   `use_graph` blindfold A/B, the learned counterpart to the zero-parameter lead-lag read.
-- **Evaluation:** per-date rank-IC → Newey–West HAC t-stats, block bootstrap, BH-FDR;
+- **Evaluation:** per-date rank-IC → Newey–West HAC t-stats (Andrews lag, fixed-b p-values), block bootstrap, BH-FDR;
   minimum-detectable-effect reported next to every null.
 
 ## 3. Results
@@ -59,24 +59,24 @@ See RESULTS.md for full tables. Summary:
 - **Run 8 — the null holds over a REAL economic link.** An institutional co-holding graph
   (Anton–Polk "Connected Stocks") built from the actual SEC 13F filings (11 PIT snapshots, exact
   `13F-HR` + filing-date PIT guards, check-digit-validated CUSIP map) is *also* a powered null:
-  planted recovery +0.027 (t 4.05, rewire destroyed), then real data +0.012 (t 1.4, MDE ~0.025),
+  planted recovery +0.080 (t 12.0, rewire destroyed), then real data +0.012 (t 1.3, MDE ~0.026),
   not significant. Closes the "the proxy graph was hiding a real link" escape hatch.
 - **Run 9 — the null holds for a LEARNED temporal model.** A GConvGRU (graph-conv per date → GRU
   over dates) recovers the planted lead-lag (+0.067, t 3.9; blindfold −0.012, n.s.) then nulls on
-  the real co-holding graph (+0.006 vs no-graph +0.007, both n.s.). Closes the "you just needed a
+  the real co-holding graph (+0.005 vs no-graph +0.007, both n.s.). Closes the "you just needed a
   bigger model" escape hatch.
 - **Run 10 — the null extends to RISK.** Covariance estimation is where structural priors are
   *known* to help (Ledoit–Wolf), so we ask whether a graph-structured covariance improves the
-  out-of-sample **minimum-variance portfolio**. Every graph estimator — a PSD-projected
-  conditional-independence shrinkage target (masked, ~1.02× LW's vol) and a precision-space
-  **graphical lasso** (0.98×) — is statistically indistinguishable from Ledoit–Wolf (all |t| < 1.96),
-  while plain sample/diagonal are significantly worse. The real graph edges its own degree-preserving
-  rewire but not significantly. No graph structure meaningfully improves covariance estimation on
+  out-of-sample **minimum-variance portfolio**. No graph estimator beats
+  Ledoit–Wolf: the precision-space **graphical lasso** (0.987× LW's vol, t −1.33) is
+  indistinguishable from it, and the PSD-projected covariance-space co-holding mask is significantly
+  *worse* (1.035×, t +2.48, p 0.015) and no better than its own rewire; plain sample/diagonal are
+  significantly worse too. No graph structure meaningfully improves covariance estimation on
   large-caps — bracketed by a block-structure positive control that proves the harness has power.
 - **Run 11 — the one positive, with its identification ceiling.** Neighbours' volatility
   *innovations* (short vol vs own long-run level — a vol-*level* signal is structurally
   confounded by graph-clustered levels) carry FDR-significant incremental information about own
-  forward volatility along the real co-holding topology (+0.038, HAC t 2.65, rewire-clean,
+  forward volatility along the real co-holding topology (+0.038, HAC t 3.05, rewire-clean,
   exactly at the design's MDE — borderline-powered; planted spatial-ARCH recovery proves power,
   a control-validation test proves the level confound is killed). Pre-registered limit: heterogeneous factor-vol *exposure* is
   observationally equivalent to transmission in this design (simulated exposure alone produces
@@ -90,12 +90,12 @@ See RESULTS.md for full tables. Summary:
   validate as a strategy even gross**. Every grid config has positive gross Sharpe (+0.16 to
   +0.52), so the verdict is "no reliable selection," not "no effect." Run 11's IC gets the
   same PSR treatment (HAC T_eff = 85 of 125; N=1, pre-registration is its protection) and
-  survives at **0.9946** — conclusion unchanged.
+  survives at **0.9978** — conclusion unchanged.
 - **Primary endpoint (H1), tested directly.** The pre-registered GNN-vs-matched-MLP comparison is
   a *paired* per-date IC-difference test (HAC t + block-bootstrap CI + MDE), reported outside the
   FDR family — not two eyeballed IC-vs-zero rows. It isolates the incremental value of message-
-  passing over an already-graph-informed MLP. Synthetic: ΔIC +0.005, t 0.33, p 0.75 — no gap; but
-  the MDE (~0.047) exceeds a plausible message-passing edge (~0.005–0.02), so H1 is underpowered
+  passing over an already-graph-informed MLP. Synthetic: ΔIC +0.005, t 0.33, p 0.75; real data: ΔIC +0.0105,
+  t 1.09, p 0.28, CI [−0.008, +0.029] — no gap; but the MDE (0.030 real, ~0.047 synthetic) exceeds a plausible message-passing edge (~0.005–0.02), so H1 is underpowered
   for a small edge (consistent with, not ruling out, one). Power rests on the planted recoveries.
 
 ## 4. Interpretation
@@ -119,7 +119,7 @@ pull (synthetic evidence is deterministic); transaction costs excluded (predicta
 weekly cadence power (mitigated by reporting MDE).
 
 ## 7. Reproducibility
-`pip install -e ".[dev,gnn]"`; `pytest -q` (91 tests; 3 GNN/temporal skip without torch, 1 skips
+`pip install -e ".[dev,gnn]"`; `pytest -q` (98 tests; 3 GNN/temporal skip without torch, 1 skips
 without the fetched 13F data); `python -m marketgnn.leadlag --synthetic-planted` (planted
 recovery); `python -m marketgnn.coholding` (real 13F graph); `python -m marketgnn.models.temporal
 --synthetic-planted` (GConvGRU power); `python -m marketgnn.train --synthetic --models
