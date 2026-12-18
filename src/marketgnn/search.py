@@ -302,6 +302,7 @@ def run_holdout() -> pd.DataFrame:
     panel = daily_panel(prices, market)
     idx = panel["r"].index
     hold = idx[idx >= HOLDOUT_START][:-1]
+    assert hold[0] > pd.Timestamp(DEV_END), "holdout must not overlap development"
     schedules = {k: GraphSchedule(k, nodes, panel["r"], sectors) for k in GRAPHS}
     rows = []
     for f in spec["finalists"]:
@@ -314,11 +315,19 @@ def run_holdout() -> pd.DataFrame:
             sub = {k: schedules[k]}
             ic = zero_param_ics(panel, sub, hold)[(c, k)]
             rw = pd.concat([zero_param_ics(panel, sub, hold, seed=s)[(c, k)] for s in REWIRE_SEEDS], axis=1).mean(axis=1)
-            rows.append({**_row(c, k, ic), "dev_mean_ic": f["mean_ic"], "rewire_mean_ic": float(rw.mean())})
+            diff = (ic - rw).dropna()
+            hd = hac_test(diff.to_numpy())
+            rows.append({**_row(c, k, ic), "dev_mean_ic": f["mean_ic"], "rewire_mean_ic": float(rw.mean()),
+                         "graph_minus_rewire": float(diff.mean()), "gmr_t": hd["t"], "gmr_p": hd["p"]})
     table = pd.DataFrame(rows)
     rej, q = benjamini_hochberg(table["p"].fillna(1.0).to_numpy(), alpha=0.05)
     table["q"] = q
     table["found"] = rej & (np.sign(table["mean_ic"]) == np.sign(table["dev_mean_ic"]))
+    # D1 (prereg deviation, declared before the holdout): graph-specific paired test
+    if "gmr_p" in table:
+        rej2, q2 = benjamini_hochberg(table["gmr_p"].fillna(1.0).to_numpy(), alpha=0.05)
+        table["gmr_q"] = q2
+        table["graph_found"] = table["found"] & rej2 & (table["graph_minus_rewire"] > 0)
     rev = own_reversal_ic(panel, hold)
     print(f"holdout {hold[0].date()}..{hold[-1].date()} ({len(hold)} dates); own 1-day reversal IC "
           f"{rev.mean():+.4f} (HAC t {hac_test(rev.dropna().to_numpy())['t']:+.2f})")

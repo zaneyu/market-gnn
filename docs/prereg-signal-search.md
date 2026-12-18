@@ -72,4 +72,19 @@ development. The holdout MDE is reported next to each estimate. No re-tuning, no
 
 ## Deviations
 
-(none yet)
+**D1 (added after the development run, before any holdout data was fetched).** The development
+table showed that the degree-preserving **rewire controls of C1/C2 are themselves strongly
+significant** (≈ +0.009, p < 0.001): "peer-relative reversal" with *random* peers still beats
+linear residualization on own returns, because the rank-IC picks up nonlinear own-reversal and
+market adjustment. So the pre-registered statistic (incremental IC vs 0) cannot by itself show a
+*graph* effect. Added, without changing the finalists or the primary test:
+
+- **Graph-specific test**: per-date paired difference, real-graph IC minus the 3-seed rewire IC,
+  HAC fixed-b p, BH at 0.05 across the finalists. A **graph** signal is claimed only if a finalist
+  passes both the primary test and this one, with development signs.
+- Development values of this paired test (all 9, for the record): C1 corr +0.0055 (t 2.99),
+  C1 coh +0.0023 (1.92), C1 sector +0.0013 (0.62), C2 corr +0.0032 (1.87), C2 coh +0.0014 (1.22),
+  C2 sector +0.0013 (0.63), C3 corr +0.0071 (2.02), C3 coh +0.0061 (1.87), C3 sector +0.0008 (0.21).
+- **Power, stated in advance**: at ≈490 holdout days the expected t of the largest graph-specific
+  effect (C1 corr) is ≈ 1.3, i.e. roughly 25% power. A holdout null on this test therefore does
+  **not** refute the development estimate; only a positive is informative.
