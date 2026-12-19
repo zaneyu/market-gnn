@@ -196,3 +196,45 @@ def sp500_membership(tickers, dates: "pd.DatetimeIndex", changes: "pd.DataFrame 
         if len(t_adds):
             mask.loc[mask.index < t_adds.max(), t] = False
     return mask
+
+
+# Run 14 replication universe: S&P 500 names that appear in NEITHER the default nor the
+# extended universe, chosen (before any of their prices were fetched) as names believed to
+# trade under the same ticker since before 2014. Eligibility is applied mechanically after
+# the fetch (docs/prereg-replication.md); names that fail are dropped, not replaced.
+REPLICATION_UNIVERSE = [
+    # tech / comms
+    "ADI", "AMAT", "LRCX", "KLAC", "ADSK", "CTSH", "HPQ", "GLW", "APH", "TEL", "MSI", "FTNT",
+    "CDNS", "SNPS", "VRSN", "EA", "TTWO", "ADP", "GPN", "IT", "EBAY", "MU", "NXPI", "ON",
+    "TRMB", "CHTR", "OMC", "IPG", "LYV",
+    # healthcare
+    "MDT", "SYK", "BSX", "EW", "BDX", "ISRG", "REGN", "VRTX", "GILD", "BIIB", "CI", "HUM",
+    "CNC", "MCK", "CAH", "HCA", "A", "IQV", "ALGN", "COO", "HSIC", "INCY", "DVA", "MOH", "TFX", "ILMN",
+    # financials
+    "USB", "PNC", "TFC", "COF", "MET", "PRU", "AIG", "CB", "MMC", "AON", "AJG", "ICE", "CME",
+    "MCO", "NDAQ", "TROW", "BEN", "IVZ", "NTRS", "STT", "BK", "MTB", "ZION", "AMP", "RJF",
+    "PFG", "LNC", "UNM", "GL", "BRO",
+    # industrials
+    "EMR", "ETN", "GD", "NOC", "LHX", "TXT", "CSX", "NSC", "FDX", "WM", "RSG", "CTAS", "CMI",
+    "PCAR", "ROP", "AME", "GWW", "URI", "JCI", "MAS", "LUV", "DAL", "UAL", "ALK", "J", "PWR",
+    "EFX", "VRSK", "ODFL", "XYL", "HII",
+    # consumer
+    "F", "GM", "AZO", "ORLY", "ROST", "YUM", "CMG", "MAR", "RCL", "CCL", "EXPE", "LVS", "DHI",
+    "LEN", "PHM", "BBY", "ULTA", "KMX", "GPC", "LKQ", "TSCO", "DRI", "KR", "SYY", "ADM", "STZ",
+    "EL", "CPB", "DG", "DLTR",
+    # energy / materials
+    "MPC", "VLO", "PSX", "EQT", "NOV", "FANG", "TRGP", "APD", "VMC", "MLM", "BALL", "AVY",
+    "LYB", "CE", "EMN", "IFF",
+    # utilities / real estate
+    "D", "AEP", "EXC", "SRE", "XEL", "ED", "PEG", "WEC", "ES", "DTE", "ETR", "PPL", "AEE",
+    "CMS", "CNP", "NI", "ATO", "LNT", "AES", "NRG", "PNW",
+    "EQIX", "PSA", "O", "WELL", "AVB", "EQR", "VTR", "BXP", "ESS", "MAA", "CCI", "DLR", "ARE",
+    "HST", "KIM", "REG", "UDR", "EXR", "FRT",
+]
+
+
+def replication_universe() -> list[str]:
+    seen = set(extended_universe())
+    out = list(dict.fromkeys(REPLICATION_UNIVERSE))
+    assert not seen & set(out), sorted(seen & set(out))
+    return out
