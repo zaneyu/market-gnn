@@ -34,15 +34,58 @@ def _margin(real: pd.Series, rews: list[pd.Series]) -> pd.Series:
     return (real - pd.concat(rews, axis=1).mean(axis=1)).dropna()
 
 
+def fetch_batched(tickers, start, end, key, batch=100, retries=3):
+    """yfinance in batches with retries of failed names; cached to parquet under `key`."""
+    from .data.download import _paths
+
+    px_p, _vol_p, mkt_p = _paths(key)
+    if px_p.exists() and mkt_p.exists():
+        return pd.read_parquet(px_p), pd.read_parquet(mkt_p)["market"]
+    import yfinance as yf
+
+    def pull(syms):
+        raw = yf.download(syms, start=start, end=end, auto_adjust=True, progress=False, threads=True)
+        return raw["Close"].reindex(columns=syms)
+
+    frames, todo = [], list(tickers)
+    for attempt in range(retries + 1):
+        got = []
+        for i in range(0, len(todo), batch):
+            px = pull(todo[i:i + batch])
+            px = px.loc[:, px.notna().any()]
+            frames.append(px)
+            got += list(px.columns)
+        todo = [t for t in todo if t not in set(got)]
+        print(f"[fetch] pass {attempt}: {len(got)} ok, {len(todo)} missing")
+        if not todo:
+            break
+    prices = pd.concat(frames, axis=1).sort_index()
+    prices = prices.loc[:, ~prices.columns.duplicated()].reindex(columns=[t for t in tickers if t in prices.columns])
+    market = pull(["SPY"])["SPY"].pct_change().rename("market")
+    prices.to_parquet(px_p)
+    market.to_frame("market").to_parquet(mkt_p)
+    return prices, market
+
+
 def main():
+    import sys
+
     from .data.download import download_prices
     from .data.universe import default_sectors, replication_universe
 
-    tickers = replication_universe()
-    prices, _vol, market = download_prices(tickers, START, END)
+    run15 = "--run15" in sys.argv
+    if run15:
+        from pathlib import Path
+        uni = pd.read_csv(Path(__file__).parent / "data" / "run15_universe.csv")
+        tickers = list(uni["ticker"])
+        prices, market = fetch_batched(tickers, START, END, key="run15")
+    else:
+        tickers = replication_universe()
+        prices, _vol, market = download_prices(tickers, START, END)
     nodes = eligible(prices)
     dropped = sorted(set(tickers) - set(nodes))
-    print(f"universe: {len(tickers)} listed, {len(nodes)} eligible; dropped {len(dropped)}: {' '.join(dropped)}")
+    print(f"universe: {len(tickers)} listed, {len(nodes)} eligible; dropped {len(dropped)}"
+          + ("" if run15 else f": {' '.join(dropped)}"))
     prices = prices[nodes]
     panel = daily_panel(prices, market)
     dates = _eval_dates(panel, START, END)[:-1]
@@ -63,6 +106,8 @@ def main():
                      "margin_14_24": float(pre.mean()), "t_14_24": hac_test(pre.to_numpy())["t"],
                      "margin_25_26": float(post.mean()), "t_25_26": hac_test(post.to_numpy())["t"]})
     table = pd.DataFrame(rows)
+    if run15:
+        return _report15(table, real, rew, nodes, uni)
     fam = table["family"]
     _, q = benjamini_hochberg(table.loc[fam, "p"].to_numpy(), alpha=0.05)
     table["q"] = np.nan
@@ -73,6 +118,18 @@ def main():
         print(table.to_string(index=False))
     for _, r in table[fam].iterrows():
         print(f"{r['id']}: {'FOUND' if r['found'] else 'not found'} (margin {r['margin']:+.4f}, t {r['t']:+.2f}, q {r['q']:.4f})")
+    return table
+
+
+def _report15(table, real, rew, nodes, uni):
+    c1 = table[table["id"] == "C1"].iloc[0]
+    found = c1["p"] < 0.01 and c1["margin"] > 0
+    with pd.option_context("display.width", 220, "display.float_format", "{:+.4f}".format):
+        print("\n=== Run 15: graph-specific margin, S&P 400/600 unseen names ===")
+        print(table.drop(columns=["family"]).to_string(index=False))
+    print(f"\nH15 (C1 margin > 0 at alpha 0.01): {'FOUND' if found else 'not found'} "
+          f"(margin {c1['margin']:+.4f}, t {c1['t']:+.2f}, p {c1['p']:.4f})")
+    table["found_h15"] = (table["id"] == "C1") & found
     return table
 
 

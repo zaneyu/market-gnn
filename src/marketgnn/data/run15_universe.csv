@@ -1,0 +1,981 @@
+ticker,index,sector
+AA,SP400,Materials
+AAL,SP400,Industrials
+AAON,SP400,Industrials
+ACI,SP400,Consumer Staples
+ACM,SP400,Industrials
+ADC,SP400,Real Estate
+AEIS,SP400,Information Technology
+AFG,SP400,Financials
+AGCO,SP400,Industrials
+AGNC,SP400,Financials
+AHR,SP400,Real Estate
+AIT,SP400,Industrials
+ALGM,SP400,Information Technology
+ALLY,SP400,Financials
+ALSN,SP400,Industrials
+ALV,SP400,Consumer Discretionary
+AM,SP400,Energy
+AMG,SP400,Financials
+AMH,SP400,Real Estate
+AMKR,SP400,Information Technology
+AN,SP400,Consumer Discretionary
+ANF,SP400,Consumer Discretionary
+APG,SP400,Industrials
+APPF,SP400,Information Technology
+AR,SP400,Energy
+ARMK,SP400,Consumer Discretionary
+ARW,SP400,Information Technology
+ARWR,SP400,Health Care
+ASB,SP400,Financials
+ASH,SP400,Materials
+ATI,SP400,Industrials
+ATR,SP400,Materials
+AVAV,SP400,Industrials
+AVNT,SP400,Materials
+AVT,SP400,Information Technology
+AVTR,SP400,Health Care
+AXTA,SP400,Materials
+AYI,SP400,Industrials
+BAH,SP400,Industrials
+BBWI,SP400,Consumer Discretionary
+BC,SP400,Consumer Discretionary
+BCO,SP400,Industrials
+BDC,SP400,Information Technology
+BHF,SP400,Financials
+BILL,SP400,Information Technology
+BIO,SP400,Health Care
+BJ,SP400,Consumer Staples
+BMRN,SP400,Health Care
+BRKR,SP400,Health Care
+BROS,SP400,Consumer Discretionary
+BRX,SP400,Real Estate
+BSY,SP400,Information Technology
+BTSG,SP400,Health Care
+BURL,SP400,Consumer Discretionary
+BWA,SP400,Consumer Discretionary
+BWXT,SP400,Industrials
+BYD,SP400,Consumer Discretionary
+CACI,SP400,Industrials
+CAR,SP400,Industrials
+CART,SP400,Consumer Staples
+CAVA,SP400,Consumer Discretionary
+CBSH,SP400,Financials
+CBT,SP400,Materials
+CCK,SP400,Materials
+CDE,SP400,Materials
+CDP,SP400,Real Estate
+CELH,SP400,Consumer Staples
+CFR,SP400,Financials
+CG,SP400,Financials
+CGNX,SP400,Information Technology
+CHDN,SP400,Consumer Discretionary
+CHE,SP400,Health Care
+CHH,SP400,Consumer Discretionary
+CHRD,SP400,Energy
+CHWY,SP400,Consumer Discretionary
+CHYM,SP400,Financials
+CLF,SP400,Materials
+CLH,SP400,Industrials
+CMC,SP400,Materials
+CNH,SP400,Industrials
+CNM,SP400,Industrials
+CNO,SP400,Financials
+CNX,SP400,Energy
+COKE,SP400,Consumer Staples
+COLB,SP400,Financials
+COLM,SP400,Consumer Discretionary
+CORT,SP400,Health Care
+CR,SP400,Industrials
+CRBG,SP400,Financials
+CROX,SP400,Consumer Discretionary
+CRS,SP400,Industrials
+CRUS,SP400,Information Technology
+CSL,SP400,Industrials
+CTRE,SP400,Real Estate
+CTVA,SP400,Materials
+CUBE,SP400,Real Estate
+CUZ,SP400,Real Estate
+CVLT,SP400,Information Technology
+CW,SP400,Industrials
+CXT,SP400,Information Technology
+CYTK,SP400,Health Care
+DAR,SP400,Consumer Staples
+DBX,SP400,Information Technology
+DCI,SP400,Industrials
+DINO,SP400,Energy
+DKS,SP400,Consumer Discretionary
+DLB,SP400,Information Technology
+DOCN,SP400,Information Technology
+DOCS,SP400,Health Care
+DOCU,SP400,Information Technology
+DT,SP400,Information Technology
+DTM,SP400,Energy
+DUOL,SP400,Consumer Discretionary
+DY,SP400,Industrials
+EAT,SP400,Consumer Discretionary
+EEFT,SP400,Financials
+EGP,SP400,Real Estate
+EHC,SP400,Health Care
+ELAN,SP400,Health Care
+ELF,SP400,Consumer Staples
+ELS,SP400,Real Estate
+ENS,SP400,Industrials
+ENSG,SP400,Health Care
+ENTG,SP400,Information Technology
+EPR,SP400,Real Estate
+EQH,SP400,Financials
+ESAB,SP400,Industrials
+ESNT,SP400,Financials
+EVR,SP400,Financials
+EWBC,SP400,Financials
+EXEL,SP400,Health Care
+EXLS,SP400,Industrials
+EXP,SP400,Materials
+EXPO,SP400,Industrials
+FAF,SP400,Financials
+FBIN,SP400,Industrials
+FCFS,SP400,Financials
+FCN,SP400,Industrials
+FFIN,SP400,Financials
+FHI,SP400,Financials
+FHN,SP400,Financials
+FIVE,SP400,Consumer Discretionary
+FLG,SP400,Financials
+FLR,SP400,Industrials
+FLS,SP400,Industrials
+FN,SP400,Information Technology
+FNB,SP400,Financials
+FND,SP400,Consumer Discretionary
+FNF,SP400,Financials
+FORM,SP400,Information Technology
+FOUR,SP400,Financials
+FR,SP400,Real Estate
+FTI,SP400,Energy
+G,SP400,Industrials
+GAP,SP400,Consumer Discretionary
+GATX,SP400,Industrials
+GBCI,SP400,Financials
+GEF,SP400,Materials
+GGG,SP400,Industrials
+GHC,SP400,Consumer Discretionary
+GKOS,SP400,Health Care
+GLPI,SP400,Real Estate
+GME,SP400,Consumer Discretionary
+GMED,SP400,Health Care
+GNTX,SP400,Consumer Discretionary
+GPK,SP400,Materials
+GWRE,SP400,Information Technology
+GXO,SP400,Industrials
+H,SP400,Consumer Discretionary
+HAE,SP400,Health Care
+HALO,SP400,Health Care
+HGV,SP400,Consumer Discretionary
+HIMS,SP400,Health Care
+HL,SP400,Materials
+HLI,SP400,Financials
+HLNE,SP400,Financials
+HOG,SP400,Consumer Discretionary
+HOMB,SP400,Financials
+HQY,SP400,Health Care
+HR,SP400,Real Estate
+HRB,SP400,Consumer Discretionary
+HUBS,SP400,Information Technology
+HWC,SP400,Financials
+HXL,SP400,Industrials
+HZN,SP400,Utilities
+IBOC,SP400,Financials
+IDA,SP400,Utilities
+IDCC,SP400,Information Technology
+IESC,SP400,Industrials
+INGR,SP400,Consumer Staples
+IPGP,SP400,Information Technology
+IRT,SP400,Real Estate
+ITT,SP400,Industrials
+JAZZ,SP400,Health Care
+JEF,SP400,Financials
+JHX,SP400,Materials
+JLL,SP400,Real Estate
+KBH,SP400,Consumer Discretionary
+KBR,SP400,Industrials
+KD,SP400,Information Technology
+KEX,SP400,Industrials
+KNF,SP400,Materials
+KNSL,SP400,Financials
+KNX,SP400,Industrials
+KRC,SP400,Real Estate
+KRG,SP400,Real Estate
+KRYS,SP400,Health Care
+KTOS,SP400,Industrials
+LAD,SP400,Consumer Discretionary
+LAMR,SP400,Real Estate
+LEA,SP400,Consumer Discretionary
+LECO,SP400,Industrials
+LFUS,SP400,Information Technology
+LIVN,SP400,Health Care
+LNTH,SP400,Health Care
+LOPE,SP400,Consumer Discretionary
+LPX,SP400,Industrials
+LSCC,SP400,Information Technology
+LSTR,SP400,Industrials
+M,SP400,Consumer Discretionary
+MANH,SP400,Information Technology
+MAT,SP400,Consumer Discretionary
+MEDP,SP400,Health Care
+MIDD,SP400,Industrials
+MKSI,SP400,Information Technology
+MLI,SP400,Industrials
+MMS,SP400,Industrials
+MOG-A,SP400,Industrials
+MORN,SP400,Financials
+MP,SP400,Materials
+MSA,SP400,Industrials
+MSM,SP400,Industrials
+MTDR,SP400,Energy
+MTG,SP400,Financials
+MTN,SP400,Consumer Discretionary
+MTSI,SP400,Information Technology
+MTZ,SP400,Industrials
+MUR,SP400,Energy
+MUSA,SP400,Consumer Discretionary
+MZTI,SP400,Consumer Staples
+NBIX,SP400,Health Care
+NEU,SP400,Materials
+NFG,SP400,Utilities
+NJR,SP400,Utilities
+NLY,SP400,Financials
+NNN,SP400,Real Estate
+NOVT,SP400,Information Technology
+NTNX,SP400,Information Technology
+NVST,SP400,Health Care
+NVT,SP400,Industrials
+NXST,SP400,Communication Services
+NXT,SP400,Industrials
+NYT,SP400,Communication Services
+OC,SP400,Industrials
+OGE,SP400,Utilities
+OGS,SP400,Utilities
+OHI,SP400,Real Estate
+OLED,SP400,Information Technology
+OLLI,SP400,Consumer Discretionary
+ONB,SP400,Financials
+ONTO,SP400,Information Technology
+OPCH,SP400,Health Care
+ORA,SP400,Utilities
+ORI,SP400,Financials
+OSK,SP400,Industrials
+OVV,SP400,Energy
+OZK,SP400,Financials
+PAG,SP400,Consumer Discretionary
+PATH,SP400,Information Technology
+PAYC,SP400,Industrials
+PB,SP400,Financials
+PBF,SP400,Energy
+PCTY,SP400,Industrials
+PEGA,SP400,Information Technology
+PEN,SP400,Health Care
+PFGC,SP400,Consumer Staples
+PII,SP400,Consumer Discretionary
+PINS,SP400,Communication Services
+PK,SP400,Real Estate
+PLNT,SP400,Consumer Discretionary
+PNFP,SP400,Financials
+POR,SP400,Utilities
+POST,SP400,Consumer Staples
+PPC,SP400,Consumer Staples
+PR,SP400,Energy
+PRI,SP400,Financials
+PSN,SP400,Industrials
+QLYS,SP400,Information Technology
+R,SP400,Industrials
+RBA,SP400,Industrials
+RBC,SP400,Industrials
+REXR,SP400,Real Estate
+RGA,SP400,Financials
+RGEN,SP400,Health Care
+RGLD,SP400,Materials
+RH,SP400,Consumer Discretionary
+RIG,SP400,Energy
+RLI,SP400,Financials
+RMBS,SP400,Information Technology
+RNR,SP400,Financials
+ROIV,SP400,Health Care
+RPM,SP400,Materials
+RRC,SP400,Energy
+RRX,SP400,Industrials
+RS,SP400,Materials
+RYAN,SP400,Financials
+RYN,SP400,Real Estate
+SAIA,SP400,Industrials
+SAIC,SP400,Industrials
+SANM,SP400,Information Technology
+SARO,SP400,Industrials
+SBRA,SP400,Real Estate
+SCI,SP400,Consumer Discretionary
+SEIC,SP400,Financials
+SF,SP400,Financials
+SFM,SP400,Consumer Staples
+SGI,SP400,Consumer Discretionary
+SHC,SP400,Health Care
+SIGI,SP400,Financials
+SIRI,SP400,Communication Services
+SITM,SP400,Information Technology
+SLAB,SP400,Information Technology
+SLGN,SP400,Materials
+SLM,SP400,Financials
+SMG,SP400,Materials
+SMTC,SP400,Information Technology
+SNX,SP400,Information Technology
+SOLS,SP400,Materials
+SON,SP400,Materials
+SPXC,SP400,Industrials
+SR,SP400,Utilities
+SSB,SP400,Financials
+SSD,SP400,Industrials
+ST,SP400,Industrials
+STAG,SP400,Real Estate
+STRL,SP400,Industrials
+STWD,SP400,Financials
+SUI,SP400,Real Estate
+SWX,SP400,Utilities
+SYNA,SP400,Information Technology
+TEX,SP400,Industrials
+THC,SP400,Health Care
+THG,SP400,Financials
+THO,SP400,Consumer Discretionary
+TKR,SP400,Industrials
+TLN,SP400,Utilities
+TNL,SP400,Consumer Discretionary
+TOL,SP400,Consumer Discretionary
+TOST,SP400,Financials
+TREX,SP400,Industrials
+TRU,SP400,Industrials
+TTC,SP400,Industrials
+TTEK,SP400,Industrials
+TTMI,SP400,Information Technology
+TXCP,SP400,Financials
+TXNM,SP400,Utilities
+TXRH,SP400,Consumer Discretionary
+UBSI,SP400,Financials
+UFPI,SP400,Industrials
+UGI,SP400,Utilities
+ULS,SP400,Industrials
+UMBF,SP400,Financials
+USFD,SP400,Consumer Staples
+UTHR,SP400,Health Care
+VC,SP400,Consumer Discretionary
+VFC,SP400,Consumer Discretionary
+VIAV,SP400,Information Technology
+VICR,SP400,Industrials
+VLY,SP400,Financials
+VMI,SP400,Industrials
+VNO,SP400,Real Estate
+VNOM,SP400,Energy
+VNT,SP400,Information Technology
+VOYA,SP400,Financials
+VVV,SP400,Consumer Discretionary
+WAL,SP400,Financials
+WCC,SP400,Industrials
+WEX,SP400,Financials
+WFRD,SP400,Energy
+WH,SP400,Consumer Discretionary
+WING,SP400,Consumer Discretionary
+WLK,SP400,Materials
+WMG,SP400,Communication Services
+WMS,SP400,Industrials
+WPC,SP400,Real Estate
+WSO,SP400,Industrials
+WTFC,SP400,Financials
+WTRG,SP400,Utilities
+WTS,SP400,Industrials
+WWD,SP400,Industrials
+XPO,SP400,Industrials
+YETI,SP400,Consumer Discretionary
+AAMI,SP600,Financials
+AAP,SP600,Consumer Discretionary
+AAT,SP600,Real Estate
+ABCB,SP600,Financials
+ABG,SP600,Consumer Discretionary
+ABM,SP600,Industrials
+ABR,SP600,Financials
+ACAD,SP600,Health Care
+ACHC,SP600,Health Care
+ACIW,SP600,Information Technology
+ACLS,SP600,Information Technology
+ACMR,SP600,Information Technology
+ACT,SP600,Financials
+ADAM,SP600,Real Estate
+ADEA,SP600,Information Technology
+ADIG,SP600,Information Technology
+ADMA,SP600,Health Care
+ADNT,SP600,Consumer Discretionary
+ADT,SP600,Consumer Discretionary
+ADUS,SP600,Health Care
+AEO,SP600,Consumer Discretionary
+AESI,SP600,Energy
+AGNT,SP600,Real Estate
+AGO,SP600,Financials
+AGX,SP600,Industrials
+AGYS,SP600,Information Technology
+AHCO,SP600,Health Care
+AIN,SP600,Industrials
+AIR,SP600,Industrials
+AKR,SP600,Real Estate
+ALG,SP600,Industrials
+ALGT,SP600,Industrials
+ALHC,SP600,Health Care
+ALKS,SP600,Health Care
+ALRM,SP600,Financials
+AMN,SP600,Health Care
+AMPH,SP600,Health Care
+AMR,SP600,Materials
+AMRX,SP600,Health Care
+AMSF,SP600,Financials
+AMTM,SP600,Industrials
+ANDE,SP600,Consumer Staples
+ANIP,SP600,Health Care
+AORT,SP600,Health Care
+AOSL,SP600,Information Technology
+APAM,SP600,Financials
+APLE,SP600,Real Estate
+APOG,SP600,Industrials
+ARCB,SP600,Industrials
+ARLO,SP600,Information Technology
+AROC,SP600,Energy
+ARR,SP600,Real Estate
+ASO,SP600,Consumer Discretionary
+ASTE,SP600,Industrials
+ASTH,SP600,Health Care
+ATEN,SP600,Information Technology
+ATMU,SP600,Industrials
+AUB,SP600,Financials
+AVA,SP600,Utilities
+AWI,SP600,Industrials
+AWR,SP600,Utilities
+AX,SP600,Financials
+AZTA,SP600,Health Care
+AZZ,SP600,Industrials
+BANC,SP600,Financials
+BANF,SP600,Financials
+BANR,SP600,Financials
+BBT,SP600,Financials
+BCC,SP600,Industrials
+BCPC,SP600,Materials
+BFAM,SP600,Consumer Discretionary
+BFH,SP600,Financials
+BFS,SP600,Real Estate
+BGC,SP600,Financials
+BHE,SP600,Information Technology
+BJRI,SP600,Consumer Discretionary
+BKE,SP600,Consumer Discretionary
+BKU,SP600,Financials
+BL,SP600,Information Technology
+BLKB,SP600,Information Technology
+BMI,SP600,Information Technology
+BNL,SP600,Real Estate
+BOH,SP600,Financials
+BOOT,SP600,Consumer Discretionary
+BOX,SP600,Information Technology
+BRC,SP600,Industrials
+BTU,SP600,Energy
+BXMT,SP600,Financials
+CACC,SP600,Financials
+CAKE,SP600,Consumer Discretionary
+CALM,SP600,Consumer Staples
+CALX,SP600,Information Technology
+CALY,SP600,Consumer Discretionary
+CARG,SP600,Communication Services
+CASH,SP600,Financials
+CATY,SP600,Financials
+CBRL,SP600,Consumer Discretionary
+CBU,SP600,Financials
+CC,SP600,Materials
+CCOI,SP600,Communication Services
+CCS,SP600,Consumer Discretionary
+CENT,SP600,Consumer Staples
+CENTA,SP600,Consumer Staples
+CENX,SP600,Materials
+CERT,SP600,Health Care
+CFFN,SP600,Financials
+CHCO,SP600,Financials
+CHEF,SP600,Consumer Staples
+CLSK,SP600,Information Technology
+CNK,SP600,Communication Services
+CNMD,SP600,Health Care
+CNR,SP600,Energy
+CNS,SP600,Financials
+CNXC,SP600,Industrials
+CNXN,SP600,Information Technology
+COCO,SP600,Consumer Staples
+COHU,SP600,Information Technology
+COLL,SP600,Health Care
+CON,SP600,Health Care
+COTY,SP600,Consumer Staples
+CPF,SP600,Financials
+CPK,SP600,Utilities
+CRC,SP600,Energy
+CRGY,SP600,Energy
+CRI,SP600,Consumer Discretionary
+CRK,SP600,Energy
+CRSR,SP600,Information Technology
+CRVL,SP600,Health Care
+CSR,SP600,Real Estate
+CSW,SP600,Industrials
+CTS,SP600,Information Technology
+CUBI,SP600,Financials
+CURB,SP600,Real Estate
+CVBF,SP600,Financials
+CVCO,SP600,Consumer Discretionary
+CVI,SP600,Energy
+CVSA,SP600,Consumer Discretionary
+CWEN,SP600,Utilities
+CWK,SP600,Real Estate
+CWST,SP600,Industrials
+CWT,SP600,Utilities
+CXM,SP600,Information Technology
+CXW,SP600,Industrials
+CZR,SP600,Consumer Discretionary
+DAN,SP600,Consumer Discretionary
+DAVE,SP600,Financials
+DBD,SP600,Information Technology
+DCH,SP600,Consumer Discretionary
+DCOM,SP600,Financials
+DEA,SP600,Real Estate
+DEI,SP600,Real Estate
+DFH,SP600,Consumer Discretionary
+DFIN,SP600,Financials
+DGII,SP600,Information Technology
+DIOD,SP600,Information Technology
+DLX,SP600,Industrials
+DMC,SP600,Consumer Staples
+DNOW,SP600,Industrials
+DORM,SP600,Consumer Discretionary
+DRH,SP600,Real Estate
+DV,SP600,Communication Services
+DXC,SP600,Information Technology
+DXPE,SP600,Industrials
+EBC,SP600,Financials
+ECG,SP600,Industrials
+ECPG,SP600,Financials
+EFC,SP600,Financials
+EFOR,SP600,Information Technology
+EGBN,SP600,Financials
+EIG,SP600,Financials
+ENOV,SP600,Health Care
+ENPH,SP600,Information Technology
+ENR,SP600,Consumer Staples
+ENVA,SP600,Financials
+EPAC,SP600,Industrials
+EPAM,SP600,Information Technology
+EPC,SP600,Consumer Staples
+EPRT,SP600,Real Estate
+ESE,SP600,Industrials
+ESI,SP600,Materials
+ETSY,SP600,Consumer Discretionary
+EVTC,SP600,Financials
+EXTR,SP600,Information Technology
+EYE,SP600,Consumer Discretionary
+EZPW,SP600,Financials
+FA,SP600,Industrials
+FBK,SP600,Financials
+FBNC,SP600,Financials
+FBP,SP600,Financials
+FBRT,SP600,Real Estate
+FCF,SP600,Financials
+FCPT,SP600,Real Estate
+FELE,SP600,Industrials
+FFBC,SP600,Financials
+FG,SP600,Financials
+FHB,SP600,Financials
+FIBK,SP600,Financials
+FIVN,SP600,Information Technology
+FIZZ,SP600,Consumer Staples
+FLO,SP600,Consumer Staples
+FOXF,SP600,Consumer Discretionary
+FRPT,SP600,Consumer Staples
+FRSH,SP600,Information Technology
+FSS,SP600,Industrials
+FTDR,SP600,Consumer Discretionary
+FTRE,SP600,Health Care
+FUL,SP600,Materials
+FULT,SP600,Financials
+FUN,SP600,Consumer Discretionary
+GBX,SP600,Industrials
+GEO,SP600,Industrials
+GFF,SP600,Industrials
+GIII,SP600,Consumer Discretionary
+GNL,SP600,Real Estate
+GNW,SP600,Financials
+GO,SP600,Consumer Staples
+GOLF,SP600,Consumer Discretionary
+GPI,SP600,Consumer Discretionary
+GPOR,SP600,Energy
+GRBK,SP600,Consumer Discretionary
+GSHD,SP600,Financials
+GT,SP600,Consumer Discretionary
+GTES,SP600,Industrials
+GTM,SP600,Communication Services
+GTY,SP600,Real Estate
+GVA,SP600,Industrials
+HAFC,SP600,Financials
+HASI,SP600,Financials
+HAYW,SP600,Industrials
+HCC,SP600,Materials
+HCI,SP600,Financials
+HCSG,SP600,Industrials
+HE,SP600,Utilities
+HFWA,SP600,Financials
+HHH,SP600,Real Estate
+HIW,SP600,Real Estate
+HLIT,SP600,Information Technology
+HLX,SP600,Energy
+HMN,SP600,Financials
+HNI,SP600,Industrials
+HOPE,SP600,Financials
+HP,SP600,Energy
+HRMY,SP600,Health Care
+HSTM,SP600,Health Care
+HTH,SP600,Financials
+HTLD,SP600,Industrials
+HTO,SP600,Utilities
+HUBG,SP600,Industrials
+HWKN,SP600,Materials
+HZO,SP600,Consumer Discretionary
+IART,SP600,Health Care
+IBP,SP600,Consumer Discretionary
+ICHR,SP600,Information Technology
+ICUI,SP600,Health Care
+IIPR,SP600,Real Estate
+INDB,SP600,Financials
+INDV,SP600,Health Care
+INSP,SP600,Health Care
+INSW,SP600,Energy
+INVA,SP600,Health Care
+INVX,SP600,Energy
+IOSP,SP600,Materials
+IPAR,SP600,Consumer Staples
+IRDM,SP600,Communication Services
+ITGR,SP600,Health Care
+ITRI,SP600,Information Technology
+IVT,SP600,Real Estate
+JBGS,SP600,Real Estate
+JBLU,SP600,Industrials
+JBSS,SP600,Consumer Staples
+JBTM,SP600,Industrials
+JJSF,SP600,Consumer Staples
+JOE,SP600,Real Estate
+JXN,SP600,Financials
+KAI,SP600,Industrials
+KALU,SP600,Materials
+KFY,SP600,Industrials
+KGS,SP600,Energy
+KLIC,SP600,Information Technology
+KMPR,SP600,Financials
+KMT,SP600,Industrials
+KN,SP600,Information Technology
+KNTK,SP600,Energy
+KOP,SP600,Materials
+KRMN,SP600,Industrials
+KSS,SP600,Consumer Discretionary
+KTB,SP600,Consumer Discretionary
+KWR,SP600,Materials
+LAUR,SP600,Consumer Discretionary
+LAZ,SP600,Financials
+LBRT,SP600,Energy
+LCII,SP600,Consumer Discretionary
+LEU,SP600,Energy
+LFST,SP600,Health Care
+LGIH,SP600,Consumer Discretionary
+LGND,SP600,Health Care
+LIF,SP600,Information Technology
+LKFN,SP600,Financials
+LMAT,SP600,Health Care
+LNN,SP600,Materials
+LPG,SP600,Energy
+LQDA,SP600,Health Care
+LQDT,SP600,Industrials
+LRN,SP600,Consumer Discretionary
+LTC,SP600,Real Estate
+LTH,SP600,Consumer Discretionary
+LUMN,SP600,Communication Services
+LW,SP600,Consumer Staples
+LXP,SP600,Real Estate
+LYFT,SP600,Industrials
+LZ,SP600,Industrials
+LZB,SP600,Consumer Discretionary
+MAC,SP600,Real Estate
+MAN,SP600,Industrials
+MARA,SP600,Information Technology
+MATW,SP600,Consumer Discretionary
+MATX,SP600,Industrials
+MBC,SP600,Industrials
+MBGL,SP600,Industrials
+MBIN,SP600,Financials
+MC,SP600,Financials
+MCRI,SP600,Consumer Discretionary
+MCY,SP600,Financials
+MD,SP600,Health Care
+MDU,SP600,Utilities
+MFP,SP600,Industrials
+MGEE,SP600,Utilities
+MGY,SP600,Energy
+MHO,SP600,Consumer Discretionary
+MIR,SP600,Information Technology
+MKTX,SP600,Financials
+MLKN,SP600,Industrials
+MMI,SP600,Real Estate
+MMSI,SP600,Health Care
+MPT,SP600,Real Estate
+MRCY,SP600,Industrials
+MRP,SP600,Real Estate
+MRTN,SP600,Industrials
+MSEX,SP600,Utilities
+MSGK,SP600,Communication Services
+MTCH,SP600,Communication Services
+MTH,SP600,Consumer Discretionary
+MTRN,SP600,Materials
+MTUS,SP600,Materials
+MTX,SP600,Materials
+MWA,SP600,Industrials
+MXL,SP600,Information Technology
+MYRG,SP600,Industrials
+NABL,SP600,Information Technology
+NATL,SP600,Financials
+NAVI,SP600,Financials
+NBHC,SP600,Financials
+NBTB,SP600,Financials
+NE,SP600,Energy
+NEO,SP600,Health Care
+NEOG,SP600,Health Care
+NGVT,SP600,Materials
+NHC,SP600,Health Care
+NHI,SP600,Real Estate
+NIC,SP600,Financials
+NMIH,SP600,Financials
+NOG,SP600,Energy
+NPK,SP600,Industrials
+NPO,SP600,Industrials
+NSIT,SP600,Industrials
+NSP,SP600,Industrials
+NSSC,SP600,Information Technology
+NTCT,SP600,Information Technology
+NTST,SP600,Real Estate
+NWBI,SP600,Financials
+NWL,SP600,Consumer Discretionary
+NWN,SP600,Utilities
+NX,SP600,Industrials
+NXRT,SP600,Real Estate
+OFG,SP600,Financials
+OGN,SP600,Health Care
+OI,SP600,Materials
+OII,SP600,Energy
+OLN,SP600,Materials
+OMCL,SP600,Health Care
+OPLN,SP600,Industrials
+OSIS,SP600,Information Technology
+OSW,SP600,Consumer Discretionary
+OTTR,SP600,Utilities
+OUT,SP600,Real Estate
+PAHC,SP600,Health Care
+PARR,SP600,Energy
+PATK,SP600,Consumer Discretionary
+PAYO,SP600,Financials
+PBH,SP600,Health Care
+PBI,SP600,Industrials
+PCRX,SP600,Health Care
+PDFS,SP600,Information Technology
+PEB,SP600,Real Estate
+PECO,SP600,Real Estate
+PENG,SP600,Information Technology
+PENN,SP600,Consumer Discretionary
+PFBC,SP600,Financials
+PFS,SP600,Financials
+PGNY,SP600,Health Care
+PHIN,SP600,Consumer Discretionary
+PI,SP600,Information Technology
+PIPR,SP600,Financials
+PJT,SP600,Financials
+PLAB,SP600,Information Technology
+PLMR,SP600,Financials
+PLUS,SP600,Information Technology
+PLXS,SP600,Information Technology
+PMT,SP600,Real Estate
+POWI,SP600,Information Technology
+POWL,SP600,Industrials
+PPLI,SP600,Communication Services
+PRDO,SP600,Consumer Discretionary
+PRG,SP600,Financials
+PRGO,SP600,Health Care
+PRGS,SP600,Information Technology
+PRIM,SP600,Industrials
+PRK,SP600,Financials
+PRKS,SP600,Consumer Discretionary
+PRLB,SP600,Industrials
+PRSU,SP600,Consumer Discretionary
+PRVA,SP600,Health Care
+PSMT,SP600,Consumer Staples
+PTCT,SP600,Health Care
+PTEN,SP600,Energy
+PTGX,SP600,Health Care
+PTON,SP600,Consumer Discretionary
+PZZA,SP600,Consumer Discretionary
+QDEL,SP600,Health Care
+QNST,SP600,Communication Services
+QTWO,SP600,Information Technology
+RAL,SP600,Information Technology
+RAMP,SP600,Information Technology
+RCUS,SP600,Health Care
+RDN,SP600,Financials
+RDNT,SP600,Health Care
+RELY,SP600,Financials
+RES,SP600,Energy
+REX,SP600,Energy
+REYN,SP600,Consumer Staples
+REZI,SP600,Industrials
+RHI,SP600,Industrials
+RHP,SP600,Real Estate
+RITM,SP600,Financials
+RNG,SP600,Information Technology
+RNST,SP600,Financials
+ROAD,SP600,Industrials
+ROCK,SP600,Industrials
+ROG,SP600,Information Technology
+RRR,SP600,Consumer Discretionary
+RSI,SP600,Consumer Discretionary
+RUN,SP600,Industrials
+RUSHA,SP600,Industrials
+RUSHB,SP600,Industrials
+RXO,SP600,Industrials
+SABR,SP600,Consumer Discretionary
+SAFE,SP600,Real Estate
+SAFT,SP600,Financials
+SAH,SP600,Consumer Discretionary
+SBCF,SP600,Financials
+SBH,SP600,Consumer Discretionary
+SBSI,SP600,Financials
+SCHL,SP600,Consumer Discretionary
+SCL,SP600,Materials
+SCSC,SP600,Information Technology
+SDGR,SP600,Health Care
+SEDG,SP600,Information Technology
+SEI,SP600,Energy
+SEZL,SP600,Financials
+SFBS,SP600,Financials
+SFNC,SP600,Financials
+SHAK,SP600,Consumer Discretionary
+SHEN,SP600,Communication Services
+SHO,SP600,Real Estate
+SHOO,SP600,Consumer Discretionary
+SIG,SP600,Consumer Discretionary
+SKT,SP600,Real Estate
+SKY,SP600,Consumer Discretionary
+SKYW,SP600,Industrials
+SLG,SP600,Real Estate
+SLVM,SP600,Materials
+SM,SP600,Energy
+SMP,SP600,Consumer Discretionary
+SMPL,SP600,Consumer Staples
+SNDR,SP600,Industrials
+SNEX,SP600,Financials
+SONO,SP600,Consumer Discretionary
+SPHR,SP600,Communication Services
+SPNT,SP600,Financials
+SPSC,SP600,Information Technology
+SRPT,SP600,Health Care
+STAA,SP600,Health Care
+STBA,SP600,Financials
+STC,SP600,Financials
+STEP,SP600,Financials
+STRA,SP600,Consumer Discretionary
+SUPN,SP600,Health Care
+SXI,SP600,Industrials
+SXT,SP600,Materials
+TALO,SP600,Energy
+TBBK,SP600,Financials
+TDC,SP600,Information Technology
+TDS,SP600,Communication Services
+TDW,SP600,Energy
+TENB,SP600,Information Technology
+TFIN,SP600,Financials
+TGTX,SP600,Health Care
+THRM,SP600,Consumer Discretionary
+TILE,SP600,Industrials
+TMDX,SP600,Health Care
+TMP,SP600,Financials
+TNC,SP600,Industrials
+TNDM,SP600,Health Care
+TPC,SP600,Industrials
+TR,SP600,Consumer Staples
+TRIP,SP600,Communication Services
+TRMK,SP600,Financials
+TRN,SP600,Industrials
+TRNO,SP600,Real Estate
+TRST,SP600,Financials
+TRUP,SP600,Financials
+UA,SP600,Consumer Discretionary
+UAA,SP600,Consumer Discretionary
+UCB,SP600,Financials
+UCTT,SP600,Information Technology
+UE,SP600,Real Estate
+UFCS,SP600,Financials
+UFPT,SP600,Health Care
+UNF,SP600,Industrials
+UNFI,SP600,Consumer Staples
+UNIT,SP600,Communication Services
+UPBD,SP600,Consumer Discretionary
+UPWK,SP600,Industrials
+URBN,SP600,Consumer Discretionary
+USLM,SP600,Materials
+USPH,SP600,Health Care
+UTI,SP600,Consumer Discretionary
+UTL,SP600,Utilities
+UVV,SP600,Consumer Staples
+VAC,SP600,Consumer Discretionary
+VCEL,SP600,Health Care
+VCTR,SP600,Financials
+VCYT,SP600,Health Care
+VECO,SP600,Information Technology
+VGNT,SP600,Consumer Discretionary
+VIR,SP600,Health Care
+VIRT,SP600,Financials
+VRRM,SP600,Industrials
+VRTS,SP600,Financials
+VSAT,SP600,Information Technology
+VSEC,SP600,Industrials
+VSH,SP600,Information Technology
+VSNT,SP600,Communication Services
+VSTS,SP600,Industrials
+VSXY,SP600,Consumer Discretionary
+VTOL,SP600,Energy
+VVX,SP600,Industrials
+VYX,SP600,Information Technology
+WABC,SP600,Financials
+WAFD,SP600,Financials
+WAY,SP600,Health Care
+WD,SP600,Financials
+WDFC,SP600,Consumer Staples
+WEN,SP600,Consumer Discretionary
+WERN,SP600,Industrials
+WGO,SP600,Consumer Discretionary
+WHD,SP600,Energy
+WINA,SP600,Consumer Discretionary
+WK,SP600,Information Technology
+WKC,SP600,Energy
+WLY,SP600,Communication Services
+WOR,SP600,Industrials
+WRBY,SP600,Consumer Discretionary
+WRLD,SP600,Financials
+WS,SP600,Materials
+WSBC,SP600,Financials
+WSC,SP600,Industrials
+WSFS,SP600,Financials
+WT,SP600,Financials
+WU,SP600,Financials
+WWW,SP600,Consumer Discretionary
+XHR,SP600,Real Estate
+XNCR,SP600,Health Care
+XPEL,SP600,Consumer Discretionary
+YELP,SP600,Communication Services
+YOU,SP600,Information Technology
+ZD,SP600,Communication Services
+ZWS,SP600,Industrials
