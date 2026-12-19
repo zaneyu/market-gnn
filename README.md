@@ -53,6 +53,11 @@ signal, and decomposed where the apparent "graph alpha" actually comes from:
    (+0.008, t 2.17) misses the corrected bar (q 0.097) — and it is not a trading result (gross
    breakeven 1.4 bp in development, flat in the holdout). The GNN lost to its matched MLP again.
 
+7. **Cross-sectional replication on 195 unseen stocks (Run 14, pre-registered): the graph-specific
+   part is null.** Real-minus-random-peers margin +0.0026 (t 1.67, q 0.20) against ≈4.5 expected t at
+   development size; peer-relative reversal itself replicates again (+0.005, t 3.15), half of it from
+   random peers. Search stopped deliberately to avoid optional stopping.
+
 **Net:** the graph adds no return signal that survives leak-free, powered, control-checked
 evaluation at weekly frequency, and at daily frequency only a small peer-relative-reversal
 increment replicates out of sample, mostly not attributable to graph topology; the one real-data return effect (short-horizon reversal) is a genuine

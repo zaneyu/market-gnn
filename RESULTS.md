@@ -508,6 +508,36 @@ keep it small:
 Search accounting: 11 candidates, all reported; 3 finalists; 1 holdout look. The holdout used
 the Dec-2023 co-holding snapshot (conservative; newer 13F data was not fetched).
 
+## Run 14 — pre-registered cross-sectional replication on 195 unseen stocks (null)
+
+Run 13 left one open question: is the replicated peer-relative reversal a *graph* effect, or
+just "reversal relative to any peer average"? Its graph-specific margin (real minus degree-
+preserving random peers) was positive in development (+0.0055, t 2.99) and holdout (+0.0079,
+t 2.17) but missed the corrected bar. With the 2025–26 holdout spent, the only unspent data is
+**other stocks**. `docs/prereg-replication.md` fixed a disjoint 202-name S&P 500 universe,
+the eligibility rule, the graph (unchanged), the statistic and a two-hypothesis family before
+any of their prices were fetched; `python -m marketgnn.replicate` ran once (195 names eligible,
+2015-01 … 2026-12, 2,999 days).
+
+| signal | graph-specific margin | HAC t | q | 2014–24 | 2025–26 | incremental IC vs 0 (t) |
+|--------|----------------------|-------|---|---------|---------|-------------------------|
+| **C1** peer-relative 1d reversal | **+0.0026** | 1.67 | 0.198 | +0.0022 | +0.0051 | +0.0052 (3.15) |
+| **C3** daily lead-lag | +0.0017 | 0.59 | 0.555 | −0.0004 | +0.0121 | +0.0007 (0.27) |
+| C2 (not in family) | −0.0009 | −0.54 | — | +0.0005 | −0.0076 | +0.0007 (0.44) |
+
+**Read.** The pre-registered graph-specific test is **null for both hypotheses**. Expected t at
+development effect size was ≈4.5, so this is informative: the graph margin on unseen stocks is
+about half its development size at most. What does transfer is the non-graph part:
+peer-relative reversal again adds to own reversal (+0.0052, t 3.15, not in the decision family),
+and about half of that is delivered by randomly rewired peers too.
+
+**Where the graph question now stands.** Across three independent samples the C1 graph margin is
++0.0055, +0.0079, +0.0026 — always positive, never decisively. The defensible statement is: a
+correlation graph may add a sliver (≲ 0.003 IC) over random peers to daily peer-relative
+reversal, below this design's resolution; it does not add anything a learned GNN could exploit
+(GNN − MLP ≤ 0 in every run). **I stopped searching here on purpose**: continuing to draw fresh
+samples until one crosses 0.05 is optional stopping and would manufacture the result.
+
 ## Headline (twelve runs)
 
 The contemporaneous graph is a **red herring** (Runs 1-2: frozen ≈ dynamic ≈ none; GNN ≈ MLP).

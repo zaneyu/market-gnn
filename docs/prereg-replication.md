@@ -51,4 +51,13 @@ after the fetch; any deviation is listed below with its reason.
 
 ## Deviations
 
-(none yet)
+**D1.** Seven listed names (AES, AVB, BK, EA, EQR, IPG, MMC) returned no data from yfinance on the
+single fetch (transient "possibly delisted" errors, not real delistings). They failed the
+eligibility rule and were dropped as the rule says; they were **not** re-fetched, because doing so
+after seeing the result would be a post-hoc change. 195 of 202 names were evaluated.
+
+## Outcome
+
+Run once (`results/replicate.json`). Graph-specific margin, 195 names × 2,999 days:
+H14a C1 +0.0026 (t 1.67, q 0.198), H14b C3 +0.0017 (t 0.59, q 0.555). **Neither found.**
+Not in the family: C1's incremental IC (vs 0) +0.0052, t 3.15.
