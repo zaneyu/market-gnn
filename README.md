@@ -58,6 +58,11 @@ signal, and decomposed where the apparent "graph alpha" actually comes from:
    development size; peer-relative reversal itself replicates again (+0.005, t 3.15), half of it from
    random peers. Search stopped deliberately to avoid optional stopping.
 
+8. **High-power replication on 696 unseen mid/small caps (Run 15, pre-registered, α 0.01): graph
+   margin −0.0008 (t −0.73), CI ≈ [−0.003, +0.0014] — the graph-specific question is closed.** What
+   replicates in all three confirmatory samples is **peer-relative reversal beyond own reversal**
+   (IC +0.013 / +0.005 / +0.004; t 2.78 / 3.15 / 2.45): a real, small, non-graph association.
+
 **Net:** the graph adds no return signal that survives leak-free, powered, control-checked
 evaluation at weekly frequency, and at daily frequency only a small peer-relative-reversal
 increment replicates out of sample, mostly not attributable to graph topology; the one real-data return effect (short-horizon reversal) is a genuine

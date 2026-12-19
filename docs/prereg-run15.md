@@ -42,4 +42,11 @@ estimate so far (~0.003) the expected t ≈ 3.5 (power ≈ 75% at α 0.01); at +
 
 ## Deviations
 
-(none yet)
+None to the design. Fetch: 970 of 980 tickers returned data on the first pass; 10 still failed after
+3 retries. 696 names passed eligibility (most of the 284 dropped listed after January 2014).
+
+## Outcome
+
+Run once (`results/replicate.run15.json`), 696 names × 2,999 days. **H15 not found**: C1 margin
+−0.0008, t −0.73, p 0.47 (95% CI ≈ −0.003 … +0.0014). Not decision-relevant: C1 incremental IC
++0.0038 (t 2.45); C3 margin −0.0018; C2 −0.0017. The graph-specific question is closed.
