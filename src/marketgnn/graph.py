@@ -184,6 +184,33 @@ def degree_preserving_rewire(graph: Graph, *, n_swaps: int | None = None, seed: 
     return Graph(ei, w, np.asarray(graph.nodes))
 
 
+def undirected_rewire(graph: Graph, *, seed: int = 0) -> Graph:
+    """Random null for an undirected graph: double-edge swaps on the undirected edge set.
+
+    ``degree_preserving_rewire`` keeps in- and out-degree of a *directed* graph. Swapping a
+    symmetrized graph that way and symmetrizing the result again adds edges, so a caller that
+    treats edges as undirected must use this function to keep every node's number of peers.
+    """
+    edges = sorted({(min(int(a), int(b)), max(int(a), int(b))) for a, b in graph.edge_index.T if a != b})
+    m = len(edges)
+    rng = np.random.default_rng(seed)
+    existing = set(edges)
+    for _ in range(10 * m if m > 1 else 0):
+        i, j = rng.integers(0, m, size=2)
+        (a, b), (c, d) = edges[i], edges[j]
+        if rng.random() < 0.5:
+            c, d = d, c
+        e1, e2 = (min(a, d), max(a, d)), (min(c, b), max(c, b))
+        if a == d or c == b or e1 in existing or e2 in existing:
+            continue
+        existing -= {edges[i], edges[j]}
+        existing |= {e1, e2}
+        edges[i], edges[j] = e1, e2
+    und = np.array(edges, np.int64).reshape(-1, 2).T
+    ei = np.hstack([und, und[::-1]])
+    return Graph(ei, np.ones(ei.shape[1], np.float32), np.asarray(graph.nodes))
+
+
 def symmetrize(graph: Graph) -> Graph:
     """Undirected union: for every edge i->j add j->i (correlation is symmetric).
 

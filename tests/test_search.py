@@ -52,3 +52,36 @@ def test_resid_on_own_removes_own_reversal():
     y = -0.5 * x[:, 0] + rng.normal(size=200)
     res = S._resid_on_own(y, x)
     assert abs(np.corrcoef(res, x[:, 0])[0, 1]) < 1e-8
+
+
+def test_published_statistic_scores_own_reversal_and_partial_rank_ic_does_not():
+    """The flaw found in the December 2026 audit. Stocks here have unequal volatilities and an
+    own reversal that saturates for large moves, and no peer effect at all, so a statistic for
+    "beyond own reversal" must be 0."""
+    rng = np.random.default_rng(0)
+    T, N = 600, 60
+    vol = np.exp(rng.normal(-4, 0.5, N))
+    z = rng.normal(size=(T, N))
+    r = pd.DataFrame(z * vol)
+    y = pd.DataFrame((-0.15 * np.tanh(2 * z) + rng.normal(size=(T, N))) * vol)
+    r5 = r.rolling(5, min_periods=1).sum()
+    A = S._dense(G.undirected_rewire(_ring(N, 5), seed=0), N)
+    d = S.audit_ics(r, r5, y, lambda t: A, lambda t: [A], r.index)
+    assert abs(S.hac_test(d["own"].to_numpy())["t"]) > 2.5
+    assert abs(S.hac_test(d["real_partial"].to_numpy())["t"]) < 1.5
+
+
+def _ring(n, k):
+    src = np.repeat(np.arange(n), k)
+    dst = (src + np.tile(np.arange(1, k + 1), n)) % n
+    return G.symmetrize(G.Graph(np.vstack([src, dst]).astype(np.int64), np.ones(n * k, np.float32), np.arange(n)))
+
+
+def test_undirected_rewire_keeps_every_peer_count():
+    g = _ring(50, 4)
+    A, B = S._dense(g, 50), S._dense(G.undirected_rewire(g, seed=1), 50)
+    assert (A.sum(1) == B.sum(1)).all() and (B == B.T).all()
+    assert (A != B).mean() > 0.1
+    # What the published control did: directed swaps, then symmetrized again.
+    C = S._dense(G.degree_preserving_rewire(g, seed=1), 50)
+    assert C.sum() > 1.3 * A.sum()

@@ -8,6 +8,11 @@ go once to a 2025+ holdout fetched after they were frozen.
 
     python -m marketgnn.search --phase dev       # development table + finalists file
     python -m marketgnn.search --phase holdout   # needs configs/run13_finalists.json
+    python -m marketgnn.search --phase audit     # post hoc check of the statistic, 2014-2024 only
+
+The audit (December 2026) found that the pre-registered statistic does not remove a stock's own
+reversal and that the rewired control has too many peers. The code behind the published runs is
+kept as it ran; `run_audit` holds the corrected versions. See RESULTS.md, "Correction".
 """
 
 from __future__ import annotations
@@ -136,6 +141,18 @@ def _ic(a: np.ndarray, b: np.ndarray) -> float:
     if ok.sum() < 10 or np.ptp(a[ok]) == 0 or np.ptp(b[ok]) == 0:
         return np.nan
     return float(stats.spearmanr(a[ok], b[ok])[0])
+
+
+def _partial_rank_ic(s: np.ndarray, y: np.ndarray, X: np.ndarray) -> float:
+    """Rank correlation of s and y with the ranks of X's columns partialled out of BOTH."""
+    ok = np.isfinite(s) & np.isfinite(y) & np.isfinite(X).all(1)
+    if ok.sum() < X.shape[1] + 10:
+        return np.nan
+    Z = np.column_stack([np.ones(ok.sum()), stats.rankdata(X[ok], axis=0)])
+    V = np.column_stack([stats.rankdata(s[ok]), stats.rankdata(y[ok])])
+    V = V - Z @ np.linalg.lstsq(Z, V, rcond=None)[0]
+    sd = V.std(0)
+    return float((V[:, 0] * V[:, 1]).mean() / (sd[0] * sd[1])) if (sd > 1e-9).all() else np.nan
 
 
 def _row(cid: str, kind: str, ic: pd.Series, *, mde: bool = True) -> dict:
@@ -283,6 +300,72 @@ def run_dev() -> pd.DataFrame:
     return table
 
 
+def audit_ics(r, r5, y, real, control, dates, *, skip: int = 0) -> pd.DataFrame:
+    """Per-date peer-relative 1-day reversal scored two ways, against own reversal and a control.
+
+    ``real(t)`` is the peer matrix at t; ``control(t)`` a list of rewired ones. ``skip`` leaves
+    that many days between the close the signal uses and the start of the target return.
+    """
+    idx = r.index
+    rows = {}
+    for t in dates:
+        i = idx.get_loc(t)
+        if i < skip:
+            continue
+        s = idx[i - skip]
+        rt, X = r.loc[s].to_numpy(), np.column_stack([r.loc[s], r5.loc[s]])
+        yt = y.loc[t].to_numpy()
+        y_res = _resid_on_own(yt, X)
+        sig = -(rt - _nbr_mean(real(s), rt))
+        nulls = [-(rt - _nbr_mean(A, rt)) for A in control(s)]
+        rows[t] = {
+            "own": _ic(-rt, y_res), "real": _ic(sig, y_res),
+            "random": np.mean([_ic(n, y_res) for n in nulls]),
+            "real_partial": _partial_rank_ic(sig, yt, X),
+            "random_partial": np.mean([_partial_rank_ic(n, yt, X) for n in nulls]),
+        }
+    return pd.DataFrame.from_dict(rows, orient="index")
+
+
+def run_audit() -> pd.DataFrame:
+    """Post hoc, development window only: the holdout and the Run 14-15 samples stay untouched."""
+    prices, sectors, market = _load(DEV_END)
+    nodes = list(prices.columns)
+    panel = daily_panel(prices, market)
+    dates = _eval_dates(panel, DEV_START, DEV_END)[:-1]
+    sch = GraphSchedule("correlation", nodes, panel["r"], sectors)
+    cache: dict = {}
+
+    def control(t):
+        i = sch._idx(t)
+        if i not in cache:
+            cache[i] = [_dense(G.undirected_rewire(sch._graphs[i], seed=s), sch.n) for s in REWIRE_SEEDS]
+        return cache[i]
+
+    months = dates[::21]
+    peers = {"real": np.mean([sch.dense_at(t).sum(1).mean() for t in months]),
+             "control as run": np.mean([sch.dense_at(t, 0).sum(1).mean() for t in months]),
+             "control corrected": np.mean([control(t)[0].sum(1).mean() for t in months])}
+    print("mean peers per stock: " + ", ".join(f"{k} {v:.1f}" for k, v in peers.items()))
+    rows = []
+    for skip in (0, 1):
+        d = audit_ics(panel["r"], panel["r5"], panel["e_next"], sch.dense_at, control, dates, skip=skip)
+        series = {
+            "published statistic: own reversal, no peers": d["own"],
+            "published statistic: real peers": d["real"],
+            "published statistic: random peers": d["random"],
+            "published statistic: real - own": d["real"] - d["own"],
+            "partial rank IC: real peers": d["real_partial"],
+            "partial rank IC: random peers": d["random_partial"],
+            "partial rank IC: real - random": d["real_partial"] - d["random_partial"],
+        }
+        for name, x in series.items():
+            h = hac_test(x.dropna().to_numpy())
+            rows.append({"skip_days": skip, "score": name, "mean": float(x.mean()), "hac_t": h["t"], "p": h["p"],
+                         "n": int(x.notna().sum())})
+    return pd.DataFrame(rows)
+
+
 def select_finalists(table: pd.DataFrame) -> tuple[list[dict], bool]:
     """Pre-registered rule: q <= 0.10 and beats its rewire control; top 3 by t. Else the
     single top-t candidate as exploratory."""
@@ -338,11 +421,15 @@ def main():
     import argparse
 
     ap = argparse.ArgumentParser(description="Run 13: pre-registered daily graph-signal search")
-    ap.add_argument("--phase", choices=["dev", "holdout"], required=True)
+    ap.add_argument("--phase", choices=["dev", "holdout", "audit"], required=True)
     args = ap.parse_args()
     pd.set_option("display.width", 200)
     fmt = {"float_format": lambda v: f"{v:+.4f}"}
-    if args.phase == "dev":
+    if args.phase == "audit":
+        table = run_audit()
+        print("\n=== Audit of the Run 13 statistic, 2014-2024 (post hoc), peer-relative 1-day reversal ===")
+        print(table.to_string(index=False, **fmt))
+    elif args.phase == "dev":
         table = run_dev()
         print("\n=== Run 13 development (2014-2024), incremental IC beyond own [r1, r5] ===")
         print(table.to_string(index=False, **fmt))
