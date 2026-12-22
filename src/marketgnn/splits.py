@@ -84,7 +84,7 @@ class PurgedWalkForward:
         if len(arr) < self.min_train + self.n_test:
             return
         deltas = np.diff(arr.astype("datetime64[ns]"))
-        if np.any(deltas <= np.timedelta64(0)):
+        if np.any(deltas <= np.timedelta64(0, "ns")):
             raise ValueError("dates must be strictly increasing and unique")
 
         n = len(arr)
