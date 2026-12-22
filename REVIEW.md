@@ -129,9 +129,9 @@ regression test isn't a guard until you've watched it fail.
 ## Round 4 — full-repo audit (Dec 2026)
 
 An independent audit of the statistics, the 13F pipeline and the docs, verified against the
-cached SEC data and by simulation before anything was changed. Every real-data run was then
-re-executed and RESULTS.md updated; each run now writes `results/<module>.json` with its inputs'
-hashes, so the numbers below are traceable.
+cached SEC data and by simulation before anything was changed. The real-data runs with a
+`results/<module>.json` record were then re-executed and RESULTS.md updated. Runs 3 and 4 have no such
+record, so their numbers are not traceable in the same way.
 
 **Fixed — data**
 - **The CUSIP map was still wrong for nine names.** The Round-1 coverage guard only asked for
@@ -179,3 +179,18 @@ ruff and a CPU-torch job (the 3 torch tests had never run in CI); `snapshot.veri
   Glasso is unchanged in substance (0.987×, n.s.).
 
 Moral: a coverage test that asks for "≥1" proves only that something matched.
+
+## Round 5 — the daily result was not what it said (Dec 2026)
+
+Round 4 checked the daily runs' p-values and dates and passed them. It never asked whether the
+statistic measured its own name. One control would have caught it: score the thing the statistic
+claims to exclude. Own reversal scored +0.0089 (t 4.0) on "beyond own reversal".
+
+- **Statistic:** a linear residual scored with a rank correlation. Now a partial rank correlation.
+- **Control:** a rewiring that added edges, under a docstring that said it preserved degree. The
+  function was right for directed graphs and the caller used it on a symmetric one. Now
+  `undirected_rewire`, with a test on every peer count.
+- **Gap:** signal and target shared a closing price and nobody reported what one day of separation does.
+  It removes the effect.
+- **Claims:** two withdrawn, listed under "Correction to Runs 13 to 15" in RESULTS.md. The original
+  code path is kept so the published numbers can still be reproduced.

@@ -103,8 +103,12 @@ On liquid large-caps, no graph configuration adds cross-sectional return signal 
 correlation proxy, not a real 13F economic link, not a zero-parameter read, not a learned
 GConvGRU. This is consistent with the lead-lag literature, where spillover predictability
 concentrates in small/illiquid names (excluded here by construction) and has decayed post-2000.
-The contemporaneous "graph effect" people report is, in this decomposition, attributable to
-survivorship, label overlap, and the graph-derived feature — not topology.
+In this data the contemporaneous graph adds nothing over the graph-derived features alone. That says
+nothing about why other studies report graph effects on other data.
+
+**Later runs.** This note covers Runs 1 to 12. Runs 13 to 15 moved to daily data and reported a
+peer-relative reversal; an audit then found their statistic and control flawed. See "Correction to
+Runs 13 to 15" in `RESULTS.md`.
 
 ## 5. What would change the conclusion
 A true economic-link graph on a small/illiquid, survivorship-free universe is the setting where
@@ -119,7 +123,7 @@ pull (synthetic evidence is deterministic); transaction costs excluded (predicta
 weekly cadence power (mitigated by reporting MDE).
 
 ## 7. Reproducibility
-`pip install -e ".[dev,gnn]"`; `pytest -q` (100 tests; 3 GNN/temporal skip without torch, 1 skips
+`pip install -e ".[dev,gnn]"`; `pytest -q` (102 tests; 3 GNN/temporal skip without torch, 1 skips
 without the fetched 13F data); `python -m marketgnn.leadlag --synthetic-planted` (planted
 recovery); `python -m marketgnn.coholding` (real 13F graph); `python -m marketgnn.models.temporal
 --synthetic-planted` (GConvGRU power); `python -m marketgnn.train --synthetic --models

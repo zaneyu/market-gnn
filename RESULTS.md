@@ -446,7 +446,52 @@ co-holding spill_resid IC series = **0.9978** with T_eff = 100 of 125 (0.9946 / 
 properly shrinks the effective sample). Above 0.95; conclusion and identification-limit framing
 unchanged. Reproduce with `python -m marketgnn.overfit --run11-ic`.
 
+## Correction to Runs 13 to 15
+
+**Found in December 2026, after all three runs were published.** `python -m marketgnn.search --phase
+audit` reproduces every number here (`results/search.phase_audit.json`). It is post hoc and uses the
+2014–2024 development window only. The 2025–26 holdout and the Run 14 and 15 samples were not scored
+again, because they are spent.
+
+**1. The statistic does not exclude own reversal.** The pre-registration said that plain own reversal
+"cannot score", because next-day returns were first regressed on the stock's own past returns. But the
+score is a *rank* correlation, and a linear regression of the target leaves rank dependence behind when
+volatilities differ and reversal is not linear. With no peers at all, minus the stock's own return
+scores +0.0089. `test_published_statistic_scores_own_reversal_and_partial_rank_ic_does_not` shows the
+same on synthetic data with no peer effect. The corrected statistic removes the ranks of own returns
+from both sides (a partial rank correlation).
+
+**2. The "degree-preserving" control did not preserve degree.** It rewired an already symmetric graph as
+if it were directed and then symmetrised it again, which adds edges: 26.2 random peers per stock against
+14.7 real ones. The corrected control swaps undirected edges and keeps every stock's peer count exactly.
+
+**3. No run left a gap between signal and return.** Both use the close of day t, so an error in that
+close moves them in opposite directions.
+
+| peer-relative 1-day reversal, correlation graph, 2,506 days | next day | after a one-day gap |
+|---|---|---|
+| published statistic: own reversal, **no peers** | +0.0089 (t 3.96) | +0.0022 (1.09) |
+| published statistic: real peers | +0.0142 (5.85) | +0.0023 (1.02) |
+| partial rank IC: real peers | **+0.0118 (3.52)** | **+0.0001 (0.02)** |
+| partial rank IC: random peers, degree kept | +0.0002 (0.18) | −0.0013 (−0.95) |
+| partial rank IC: real − random | +0.0116 (3.17) | +0.0013 (0.37) |
+
+**Withdrawn**
+
+- "Peer-relative reversal beyond own reversal, confirmed in a holdout and two replications." The three
+  results are what the code printed, but the statistic does not measure that.
+- "It is not a graph effect" and "the graph-specific question is closed". With the corrected statistic,
+  random peers score nothing on the development data and real peers do. Runs 14 and 15 cannot settle
+  this, because they used the flawed statistic and control.
+
+**What can be said.** On development data there is a next-day association specific to real peers. It is
+gone after one day. Bid-ask bounce and stale closes both predict that pattern, and so does a genuine
+reversal that finishes within a day; these data cannot separate them. It is not evidence of a usable
+signal. Settling it needs new dates, the corrected statistic and a gap, fixed in advance.
+
 ## Run 13 — pre-registered daily search with a true holdout (2025–2026)
+
+> **Read with the [correction](#correction-to-runs-13-to-15).** The statistic and the control used here are flawed. The text below is kept as published, except where marked.
 
 Every earlier run used 2014–2024 and found no return signal from the graph at weekly frequency.
 Run 13 asks whether one exists at **daily** frequency, where lead-lag and reversal live, without
@@ -498,17 +543,16 @@ keep it small:
    peers) is positive in both periods and *larger* in the holdout (+0.0079, t 2.17, p 0.03), but
    it misses the pre-declared BH bar (q 0.097). Much of the effect is "reversal relative to *some*
    peer average", which random peers also deliver.
-2. **It is not a trading result.** Exploratory, not pre-registered: a daily quintile long-short
-   on the raw signal turns over ~3.1×/day and breaks even at **1.4 bp** one-way in development
-   (gross Sharpe 0.86) — below the ~2–5 bp large-cap cost — and earned **+0.2 bp/day gross**
-   (Sharpe 0.03) in the holdout, because plain own-reversal, which the raw signal still contains,
-   *lost* money in 2025–26 (IC −0.006). The replicated piece is the increment beyond own
-   reversal, which a portfolio would have to isolate by hedging own reversal out.
+2. **It is not a trading result.** Plain own reversal, which the raw signal still contains, *lost*
+   money in 2025–26 (IC −0.006). (Turnover, breakeven and Sharpe figures that stood here came from a
+   script that was never committed. They have been removed because nobody can reproduce them.)
 
 Search accounting: 11 candidates, all reported; 3 finalists; 1 holdout look. The holdout used
 the Dec-2023 co-holding snapshot (conservative; newer 13F data was not fetched).
 
 ## Run 14 — pre-registered cross-sectional replication on 195 unseen stocks (null)
+
+> **Read with the [correction](#correction-to-runs-13-to-15).** The statistic and the control used here are flawed. The text below is kept as published, except where marked.
 
 Run 13 left one open question: is the replicated peer-relative reversal a *graph* effect, or
 just "reversal relative to any peer average"? Its graph-specific margin (real minus degree-
@@ -531,14 +575,17 @@ about half its development size at most. What does transfer is the non-graph par
 peer-relative reversal again adds to own reversal (+0.0052, t 3.15, not in the decision family),
 and about half of that is delivered by randomly rewired peers too.
 
-**Where the graph question now stands.** Across three independent samples the C1 graph margin is
+**Where the graph question now stands.** Across three samples (Run 14 has different stocks but shares its dates with Run 13) the C1 graph margin is
 +0.0055, +0.0079, +0.0026 — always positive, never decisively. The defensible statement is: a
 correlation graph may add a sliver (≲ 0.003 IC) over random peers to daily peer-relative
 reversal, below this design's resolution; it does not add anything a learned GNN could exploit
-(GNN − MLP ≤ 0 in every run). **I stopped searching here on purpose**: continuing to draw fresh
-samples until one crosses 0.05 is optional stopping and would manufacture the result.
+(GNN − MLP ≤ 0 in every run). I wrote here
+that I was stopping the search on purpose, to avoid optional stopping. Run 15 was then pre-registered
+minutes later, with a stricter bar (α = 0.01) for that reason.
 
-## Run 15 — pre-registered, high-power replication on 696 mid/small caps (null; question closed)
+## Run 15 — pre-registered, high-power replication on 696 mid/small caps (null)
+
+> **Read with the [correction](#correction-to-runs-13-to-15).** The statistic and the control used here are flawed. The text below is kept as published, except where marked.
 
 Run 14's standard error (~0.0016) could not resolve a ~0.003 graph margin, so with extra data
 allowed, `docs/prereg-run15.md` fixed (before any price was fetched) the current S&P 400 + 600
@@ -552,25 +599,11 @@ hypothesis and a **stricter α = 0.01** because this was the third attempt at th
 | C2 peer-relative 5d reversal | −0.0017 | −1.72 | 0.09 | −0.0008 | −0.0063 | +0.0018 (1.26) |
 
 **Read.** Decisive null: the 95% interval for the C1 graph margin is ≈ [−0.003, +0.0014], excluding
-the development (+0.0055) and holdout (+0.0079) estimates. The Run 13 graph margin was in-sample
-optimism plus noise.
+the development (+0.0055) and holdout (+0.0079) estimates. (Earlier versions of this file
+called the Run 13 margin "in-sample optimism". One of its two estimates was the holdout, on a different
+universe, so that was not a fair description.)
 
-### What survives all three confirmatory runs
-
-| | Run 13 holdout (90 large caps, 2025–26) | Run 14 (195 unseen large caps) | Run 15 (696 unseen mid/small caps) |
-|---|---|---|---|
-| **peer-relative reversal, incremental IC beyond own reversal** | **+0.0132 (t 2.78, q 0.019)** | **+0.0052 (t 3.15)** | **+0.0038 (t 2.45)** |
-| graph-specific margin (real − random peers) | +0.0079 (2.17) | +0.0026 (1.67) | −0.0008 (−0.73) |
-| GNN − matched MLP | −0.003 (dev) | — | — |
-
-The **non-null result** of this repository: *a stock's one-day move relative to the average of its
-correlation peers reverses the next day, beyond its own reversal* — confirmed in a pre-registered
-time holdout and replicated in two disjoint stock universes (the latter two as pre-declared
-secondary quantities). It is small (IC 0.004–0.013), it is not a trading result (Run 13 gross
-breakeven ≈ 1.4 bp), and it is **not a graph effect**: randomly rewired peers deliver it as well,
-and a learned GNN never beat the same network without the graph.
-
-## Headline (twelve runs)
+## Summary of Runs 1 to 12 (weekly)
 
 The contemporaneous graph is a **red herring** (Runs 1-2: frozen ≈ dynamic ≈ none; GNN ≈ MLP).
 The lead-lag channel — the only one that *should* carry return signal — is a **powered null on

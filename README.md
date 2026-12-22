@@ -1,17 +1,36 @@
 # market-gnn
 
-**A graph neural network for cross-sectional equity signals — and a leak-controlled
-test of whether the graph actually helps.**
+**Does a graph of related stocks help predict their returns? In fifteen runs on 90 to 696 US
+stocks (2014 to 2026), I found no usable signal.**
 
-Stocks co-move in groups (sector, supply chain, shared factors). This project models
-that structure as a graph, runs a GNN over it, and asks one clean, falsifiable
-question:
+| question | answer | evidence |
+|---|---|---|
+| Does a graph neural network beat the same network without the graph? | Not detected | paired IC difference −0.003 (t −1.0) daily, +0.011 (t 1.1) weekly |
+| Do related stocks' past returns predict a stock's next return? | Not detected | weekly IC +0.006 to +0.012 with 80% power at about 0.03; a planted effect is recovered |
+| Does a stock's move against its peers reverse the next day? | Only through the shared closing price | IC +0.012 (t 3.5) next day, 0.000 (t 0.0) after a one-day gap |
+| Do peers' volatility shocks carry information about a stock's volatility? | Yes, but shared factors can explain it | IC +0.038 (t 3.1) |
 
-> Does graph structure add **incremental out-of-sample rank-IC** over an **identical
-> feature set fed to a matched non-graph model**, after point-in-time construction and
-> purged walk-forward evaluation?
+**Correction, December 2026.** An audit found that the statistic behind Runs 13 to 15 did not do
+what its pre-registration said. It was meant to exclude a stock's own reversal, and own reversal
+alone scores +0.009 (t 4.0) on it. The random-peer control also had 26 peers per stock against 15
+in the real graph. I have withdrawn two claims: "peer-relative reversal beyond own reversal
+replicates in three samples", and "it is not a graph effect". What the corrected numbers show, and
+what they cannot show, is in [RESULTS.md](RESULTS.md#correction-to-runs-13-to-15).
 
-## Findings (real data: 90 large-caps, 2014–2024, weekly)
+```bash
+pip install -e ".[dev]" && pytest -q               # no data needed: leak, power and planted-signal tests
+pip install -e ".[dev,data,gnn]"                   # prices from Yahoo, PyTorch models
+python -m marketgnn.search --phase audit           # the correction above (about a minute once prices are cached)
+python -m marketgnn.search --phase dev             # the Run 13 search as it ran
+```
+
+The test everywhere is incremental **out-of-sample rank-IC** (the rank correlation between forecast
+and realised return across stocks) over an identical feature set without the graph, with
+point-in-time inputs and purged walk-forward splits.
+
+## Findings in detail
+
+Items 1 to 5 use 90 large-caps, 2014–2024, weekly. Items 6 to 8 are daily.
 
 Tested every configuration by which a graph could plausibly add cross-sectional **return**
 signal, and decomposed where the apparent "graph alpha" actually comes from:
@@ -31,8 +50,9 @@ signal, and decomposed where the apparent "graph alpha" actually comes from:
    excludes.
 3. **The vol "predictability" is ~90% persistence** — a naive trailing-vol forecast gets 0.435
    of the model's 0.479, and the model is *worse* on QLIKE (level calibration).
-4. **Survivorship inflates it:** point-in-time membership correction shrinks the already-null
-   return IC.
+4. **Point-in-time membership makes no detectable difference:** IC +0.010 (t 0.65) without the
+   inclusion-date correction and +0.008 (t 0.49) with it. Both are noise, so this neither shows nor
+   rules out survivorship inflation. Delisted stocks are missing from every run.
 5. **The positive control survives as an association, not a strategy.** The same harness finds
    **short-term (1-day) reversal significant as a cross-sectional association** — IC +0.015,
    HAC t 3.4, p<0.001, FDR-sig — so the graph nulls are *real absences*, bracketed by positive
@@ -44,31 +64,26 @@ signal, and decomposed where the apparent "graph alpha" actually comes from:
    positive claim on current membership. Nuance kept honest in both directions: every grid
    config has a *positive* gross Sharpe (+0.16 to +0.52), so the verdict is "no reliable
    selection," not "no effect anywhere." Reported at the same prominence as the original.
-6. **Daily, pre-registered, with a true holdout (Run 13): one small graph-relative signal
-   replicates; the GNN still does not.** Eleven daily candidates were fixed in advance and
-   developed on 2014–2024; three frozen finalists were tested once on 2025–2026 data fetched
-   afterwards. **Reversal relative to correlation-graph peers** replicated (holdout incremental
-   IC +0.013 beyond own returns, t 2.78, BH q 0.019; development +0.014). How much of it is the
-   *graph* is unresolved — random peers deliver most of it, and the graph-specific margin
-   (+0.008, t 2.17) misses the corrected bar (q 0.097) — and it is not a trading result (gross
-   breakeven 1.4 bp in development, flat in the holdout). The GNN lost to its matched MLP again.
+6. **Daily search with a true holdout (Run 13).** Eleven candidates were fixed in advance and
+   developed on 2014–2024; three frozen finalists were tested once on 2025–2026. One passed its
+   pre-registered test: reversal relative to correlation-graph peers (+0.013, t 2.78, BH q 0.019).
+   **That test was flawed** (see the correction): the pass stands as a record of what was run, not as
+   evidence of reversal beyond a stock's own. The GNN lost to its matched MLP again.
 
-7. **Cross-sectional replication on 195 unseen stocks (Run 14, pre-registered): the graph-specific
-   part is null.** Real-minus-random-peers margin +0.0026 (t 1.67, q 0.20) against ≈4.5 expected t at
-   development size; peer-relative reversal itself replicates again (+0.005, t 3.15), half of it from
-   random peers. Search stopped deliberately to avoid optional stopping.
+7. **Two replications on unseen stocks (Runs 14 and 15, pre-registered).** The graph-specific margin
+   was +0.0026 (t 1.67) on 195 large caps and −0.0008 (t −0.73) on 696 mid and small caps. Both used
+   the flawed statistic and control, so they do not settle the graph question either way. The stocks
+   are disjoint, but the dates overlap with each other and with Run 13.
 
-8. **High-power replication on 696 unseen mid/small caps (Run 15, pre-registered, α 0.01): graph
-   margin −0.0008 (t −0.73), CI ≈ [−0.003, +0.0014] — the graph-specific question is closed.** What
-   replicates in all three confirmatory samples is **peer-relative reversal beyond own reversal**
-   (IC +0.013 / +0.005 / +0.004; t 2.78 / 3.15 / 2.45): a real, small, non-graph association.
+8. **What the corrected development numbers say (post hoc, 2014–2024 only).** Ranking out own returns
+   properly, real peers score +0.0118 (t 3.5) and random peers +0.0002 (t 0.2). Leave one day between
+   the signal and the return and real peers score +0.0001 (t 0.0). An effect that exists only when
+   signal and return share a closing price is what bid-ask bounce or stale closes would produce; I
+   have not shown which.
 
-**Net:** the graph adds no return signal that survives leak-free, powered, control-checked
-evaluation at weekly frequency, and at daily frequency only a small peer-relative-reversal
-increment replicates out of sample, mostly not attributable to graph topology; the one real-data return effect (short-horizon reversal) is a genuine
-cross-sectional *association* that does **not** validate as a tradable strategy even gross —
-and this repo is the harness that separates real effects from the survivorship / overlap /
-over-smoothing / selection artifacts that make "alpha" look real.
+**Net:** no graph configuration here gives a return signal that survives. The one weekly return
+effect, short-horizon reversal, is a cross-sectional association that does not validate as a
+strategy even before costs.
 Full decomposition and numbers in [RESULTS.md](RESULTS.md).
 
 The reversal effect is real gross but dies at ~0.9 bp of cost, and (on a 194-name universe) is
@@ -97,14 +112,14 @@ indefinite-covariance leverage artifact, caught pre-merge — plus the reviewer 
 rejected on verification.
 
 ```bash
-pytest -q     # 100 tests (3 GNN/temporal skip without torch, 1 skips without the fetched 13F data)
+pytest -q     # 102 tests (3 GNN/temporal skip without torch, 1 skips without the fetched 13F data)
 ```
 
 ## Quickstart
 
 ```bash
 pip install -e ".[dev]"          # core + tests (no torch needed)
-pytest -q                        # 100 tests (96 in the torch-free CI job; the torch job runs the rest), ~85s
+pytest -q                        # 102 tests (98 in the torch-free CI job; the torch job runs the rest), ~85s
 python -m marketgnn.train --synthetic          # offline factor-market demo
 ```
 
@@ -232,7 +247,7 @@ return claims require the PIT path.**
 src/marketgnn/  splits · graph · features · evaluate · dataset · power · leadlag · robustness · signals · costs · conditioning · coholding[13F] · risk[covariance/GMVP] · figures · train
                 models/ (ridge · gbm · losses · gnn[MLP≡GNN] · temporal[GConvGRU])
                 data/   (download · universe[PIT membership] · cusip_map.csv)
-tests/          100 tests — leak/PIT/stat/power/lead-lag/coholding[+CUSIP validation]/temporal/risk[covariance]/volspill/overfit[PBO·DSR]/control/cost/conditioning harness
+tests/          102 tests — leak/PIT/stat/power/lead-lag/coholding[+CUSIP validation]/temporal/risk[covariance]/volspill/overfit[PBO·DSR]/control/cost/conditioning harness
 configs/        default.yaml
 paper/note.md   writeup
 ```
@@ -245,9 +260,10 @@ Both graph channels are tested — contemporaneous (Runs 1–2) and strictly-lag
 nulls; the null extends from **alpha to risk** (Run 10: graph-structured covariance vs
 Ledoit–Wolf for the min-variance portfolio); and the one channel that lights up —
 **volatility information along the topology** (Run 11) — is reported with its pre-registered
-identification limit. Remaining extensions: (1) a small/illiquid universe where the lead-lag
-effect is documented to survive; (2) delisted-price data (CRSP) for a fully survivorship-free
-PIT run; (3) supplier–customer links from 10-K segments as a second real economic graph.
+identification limit. Remaining extensions: (1) a fresh, pre-registered daily test
+with the corrected statistic, the corrected control and a one-day gap, on dates after December 2026;
+(2) delisted-price data (CRSP) for a fully survivorship-free PIT run; (3) supplier–customer links
+from 10-K segments as a second real economic graph.
 
 ## License
 
